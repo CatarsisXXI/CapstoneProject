@@ -1,0 +1,105 @@
+@model ConteosReporteModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Conteo físico y exactitud";
+    var r = Model.Resultado;
+    ViewData["Bajada"] = r is null
+        ? "Diferencias entre el stock del sistema y lo contado, y exactitud del inventario de cada conteo cerrado."
+        : $"Conteo del {Formatos.Fecha(r.Conteo.FechaConteo)} en {r.Conteo.Almacen}, cerrado el {Formatos.FechaHora(r.Conteo.FechaCierre)}.";
+}
+@section Filtros {
+    <form method="get" asp-action="Conteos" class="filtros" aria-label="Filtros">
+        <div>
+            <label for="almacen">Almacén</label>
+            <select id="almacen" name="almacen">
+                <option value="">Todos</option>
+                @foreach (var a in Model.Almacenes)
+                {
+                    <option value="@a.Id" selected="@(Model.Almacen == a.Id)">@a.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="campo-ancho">
+            <label for="conteo">Conteo</label>
+            <select id="conteo" name="conteo">
+                @foreach (var c in Model.Cerrados)
+                {
+                    <option value="@c.Id" selected="@(r?.Conteo.Id == c.Id)">@Formatos.Fecha(c.FechaConteo) · @c.Almacen</option>
+                }
+                @if (Model.Cerrados.Count == 0)
+                {
+                    <option value="">No hay conteos cerrados</option>
+                }
+            </select>
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+            @if (Model.Almacen is not null)
+            {
+                <a class="btn btn-secundario" asp-action="Conteos" id="limpiar-filtros">Limpiar filtros</a>
+            }
+        </div>
+    </form>
+}
+
+@if (r is null)
+{
+    <section class="bloque">
+        <p class="vacio" id="sin-conteos">Aún no hay conteos cerrados@(Model.Almacen is null ? string.Empty : " en este almacén"). La exactitud se calcula al cerrar un conteo físico.</p>
+    </section>
+}
+else
+{
+    <section class="bloque">
+        <h2>Diferencias por lote</h2>
+        <p class="ayuda">Ordenadas de la mayor a la menor diferencia. Positiva: se contó más de lo que indica el sistema; negativa: se contó menos.
+            El conteo no cambia el stock: las diferencias se corrigen con un ajuste o en latgroup, según el origen del lote.</p>
+        <div class="tabla-envoltura">
+            <table id="tabla-diferencias">
+                <thead><tr><th>Producto</th><th>Lote</th><th class="derecha">Sistema</th><th class="derecha">Contado</th><th class="derecha">Diferencia</th><th>Observación</th></tr></thead>
+                <tbody>
+                    @foreach (var l in r.Lineas)
+                    {
+                        <tr data-lote="@l.NumeroLote" data-producto="@l.CodigoProducto" class="@(l.Diferencia == 0 ? null : "fila-alerta")">
+                            <td><div class="prod-nombre">@l.NombreProducto</div><div class="prod-codigo">@l.CodigoProducto</div></td>
+                            <td>@l.NumeroLote</td>
+                            <td class="derecha num">@Formatos.Cantidad(l.StockSistema)</td>
+                            <td class="derecha num">@Formatos.Cantidad(l.CantidadContada)</td>
+                            <td class="derecha num @(l.Diferencia < 0 ? "texto-critico" : l.Diferencia > 0 ? "texto-sobre" : null)">
+                                @(l.Diferencia > 0 ? "+" : string.Empty)@Formatos.Cantidad(l.Diferencia)
+                            </td>
+                            <td>@(l.Observacion ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (Model.Cerrados.Count > 0)
+{
+    <section class="bloque mt-bloque">
+        <h2>Historial de conteos cerrados</h2>
+        <p class="ayuda">Cada conteo se conserva: registrar uno nuevo, aunque sea de una fecha anterior, no sobrescribe los previos. Meta de exactitud: @Formatos.Porcentaje(Model.Meta).</p>
+        <div class="tabla-envoltura">
+            <table id="tabla-historial-conteos">
+                <thead><tr><th>Fecha</th><th>Almacén</th><th>Responsable</th><th class="derecha">Lotes</th><th class="derecha">Exactitud</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model.Cerrados.Take(20))
+                    {
+                        Model.Exactitudes.TryGetValue(c.Id, out var e);
+                        <tr data-conteo="@c.Id" class="@(c.Id == r?.Conteo.Id ? "fila-actual" : null)">
+                            <td class="num">@Formatos.Fecha(c.FechaConteo)</td>
+                            <td>@c.Almacen</td>
+                            <td>@c.Responsable</td>
+                            <td class="derecha num">@Formatos.Entero(c.Lotes)</td>
+                            <td class="derecha num @(e is null ? null : e >= Model.Meta ? "texto-normal" : "texto-alerta")">@(e is { } x ? Formatos.Porcentaje(x) : "Sin datos")</td>
+                            <td class="acciones-fila"><a asp-action="Conteos" asp-route-conteo="@c.Id" asp-route-almacen="@Model.Almacen">Ver</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

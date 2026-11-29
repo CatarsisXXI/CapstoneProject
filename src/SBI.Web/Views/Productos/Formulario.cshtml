@@ -1,0 +1,102 @@
+@model ProductoEdicionModelo
+@{
+    var f = Model.Formulario;
+    var actual = Model.Actual;
+    var edicion = actual is not null;
+    var o = Model.Opciones;
+    ViewData["Title"] = edicion ? $"Editar producto {actual!.Codigo}" : "Registrar producto";
+    ViewData["Bajada"] = "Código único; categoría y unidad de medida obligatorias. Deja el máximo vacío si el producto no tiene un máximo definido.";
+}
+@if (edicion)
+{
+    <a class="volver" asp-action="Detalle" asp-route-id="@f.Id"><i class="bi bi-arrow-left"></i>Volver al producto</a>
+}
+else
+{
+    <a class="volver" asp-action="Index"><i class="bi bi-arrow-left"></i>Volver a productos</a>
+}
+
+<section class="bloque">
+    @if (actual?.Origen == OrigenDato.Latgroup)
+    {
+        <div class="aviso-origen" id="aviso-origen">
+            <i class="bi bi-exclamation-circle"></i>
+            Este producto proviene de <strong>latgroup</strong>. Si cambias sus datos (código, nombre, clasificación, presentación…), la
+            sincronización dejará de sobrescribirlos y las diferencias con la fuente se informarán en el resumen de cada carga.
+            El mínimo y el máximo pertenecen al SBI y puedes cambiarlos sin ese efecto.
+        </div>
+    }
+    <form method="post" asp-action="@(edicion ? "Editar" : "Crear")" asp-route-id="@f.Id" novalidate>
+        <div class="mensaje mensaje-error @(ErrorDe(string.Empty) is null ? "oculto" : null)" id="error-general">@ErrorDe(string.Empty)</div>
+        <input type="hidden" name="Version" value="@(f.Version is { Length: > 0 } v ? Convert.ToBase64String(v) : null)" />
+        <div class="formulario">
+            @{ Texto("Codigo", "Código", f.Codigo, 50); }
+            @{ Texto("Nombre", "Nombre", f.Nombre, 200); }
+            @{ Lista("IdCategoria", "Categoría", o.Categorias, f.IdCategoria, "Selecciona una categoría"); }
+            @{ Lista("IdUnidadMedida", "Unidad de medida", o.Unidades, f.IdUnidadMedida, "Selecciona una unidad"); }
+            @{ Lista("IdLaboratorio", "Laboratorio", o.Laboratorios, f.IdLaboratorio, "Sin laboratorio"); }
+            @{ Lista("IdProveedor", "Proveedor habitual", o.Proveedores, f.IdProveedor, "Sin proveedor"); }
+            @{ Texto("Presentacion", "Presentación", f.Presentacion, 100); }
+            @{ Texto("Concentracion", "Concentración", f.Concentracion, 100); }
+            @{ Texto("PrincipioActivo", "Principio activo", f.PrincipioActivo, 200); }
+            @{ Texto("RegistroSanitario", "Registro sanitario", f.RegistroSanitario, 30); }
+            @{ Numero("StockMinimo", "Stock mínimo", f.StockMinimo); }
+            @{ Numero("StockMaximo", "Stock máximo (opcional)", f.StockMaximo); }
+            <div class="campo">
+                <label class="casilla">
+                    <input type="checkbox" name="Activo" value="true" checked="@f.Activo" id="Activo" />
+                    <input type="hidden" name="Activo" value="false" />
+                    Activo
+                </label>
+            </div>
+        </div>
+        <button class="btn btn-primario" type="submit"><i class="bi bi-save"></i>Guardar</button>
+    </form>
+</section>
+@functions {
+    private string? ErrorDe(string campo) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.Errors.Count > 0 ? string.Join(" ", e.Errors.Select(x => x.ErrorMessage)) : null;
+
+    private string? ClaseError(string campo) => ErrorDe(campo) is null ? null : "input-validation-error";
+
+    /// <summary>Valor enviado tal cual (aunque no se haya podido leer) o el valor del modelo.</summary>
+    private string? Valor(string campo, object? valor) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.AttemptedValue is not null ? e.AttemptedValue : valor switch
+        {
+            decimal d => d.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+            _ => valor?.ToString()
+        };
+
+    private void Texto(string campo, string etiqueta, string? valor, int maximo)
+    {
+        <div class="campo">
+            <label for="@campo">@etiqueta</label>
+            <input id="@campo" name="@campo" value="@Valor(campo, valor)" maxlength="@maximo" class="@ClaseError(campo)" />
+            <span class="campo-error">@ErrorDe(campo)</span>
+        </div>
+    }
+
+    private void Numero(string campo, string etiqueta, decimal? valor)
+    {
+        <div class="campo">
+            <label for="@campo">@etiqueta</label>
+            <input id="@campo" name="@campo" value="@Valor(campo, valor)" type="number" min="0" step="any" inputmode="decimal" class="@ClaseError(campo)" />
+            <span class="campo-error">@ErrorDe(campo)</span>
+        </div>
+    }
+
+    private void Lista(string campo, string etiqueta, IReadOnlyList<Opcion> opciones, int? valor, string vacio)
+    {
+        <div class="campo">
+            <label for="@campo">@etiqueta</label>
+            <select id="@campo" name="@campo" class="@ClaseError(campo)">
+                <!option value="">@vacio</!option>
+                @foreach (var o in opciones)
+                {
+                    <!option value="@o.Id" selected="@(valor == o.Id)">@o.Nombre</!option>
+                }
+            </select>
+            <span class="campo-error">@ErrorDe(campo)</span>
+        </div>
+    }
+}

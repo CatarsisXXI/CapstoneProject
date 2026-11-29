@@ -1,0 +1,11 @@
+@{
+    Layout = "_LayoutSimple";
+    ViewData["Title"] = "Solicitud enviada";
+}
+<div class="error-pagina">
+    <div class="error-codigo"><i class="bi bi-hourglass-split"></i></div>
+    <h1>Tu solicitud está pendiente</h1>
+    <partial name="_Mensajes" />
+    <p class="texto-suave">El administrador revisará tu solicitud y te asignará un perfil. Podrás iniciar sesión cuando la apruebe.</p>
+    <a class="btn btn-secundario" asp-action="IniciarSesion">Volver al inicio de sesión</a>
+</div>

@@ -1,0 +1,97 @@
+@model UsuariosModelo
+@{
+    ViewData["Title"] = "Usuarios";
+    ViewData["Bajada"] = "Cuentas del sistema y su perfil. Un usuario pendiente, rechazado o inactivo no puede iniciar sesión.";
+    var puedeCrear = await PermisosVista.TieneAsync(Permisos.UsuariosCrear);
+    var puedeEditar = await PermisosVista.TieneAsync(Permisos.UsuariosEditar);
+    var puedeEliminar = await PermisosVista.TieneAsync(Permisos.UsuariosEliminar);
+    var puedeAprobar = await PermisosVista.TieneAsync(Permisos.UsuariosAprobar);
+}
+<div class="acciones-pagina">
+    @if (puedeCrear)
+    {
+        <a class="btn btn-primario" asp-action="Crear"><i class="bi bi-person-plus"></i>Registrar usuario</a>
+    }
+    @if (puedeAprobar)
+    {
+        <a class="btn btn-secundario" asp-action="Solicitudes" id="enlace-solicitudes"><i class="bi bi-inbox"></i>Solicitudes pendientes (@Model.Pendientes)</a>
+    }
+</div>
+
+<section class="bloque mt-bloque">
+    <form method="get" asp-action="Index" class="filtros">
+        <div class="campo-ancho">
+            <label for="q">Buscar</label>
+            <input id="q" name="q" type="search" value="@Model.Q" placeholder="Usuario, nombre o correo" />
+        </div>
+        <div>
+            <label for="perfil">Perfil</label>
+            <select id="perfil" name="perfil">
+                <option value="">Todos</option>
+                @foreach (var p in Model.Perfiles)
+                {
+                    <option value="@p" selected="@(Model.Perfil == p)">@p</option>
+                }
+                <option value="(sin perfil)" selected="@(Model.Perfil == "(sin perfil)")">(sin perfil)</option>
+            </select>
+        </div>
+        <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                @foreach (var e in Enum.GetValues<EstadoUsuario>())
+                {
+                    <option value="@e" selected="@(Model.Estado == e)">@e</option>
+                }
+            </select>
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+            <a class="btn btn-secundario" asp-action="Index">Limpiar</a>
+        </div>
+    </form>
+</section>
+
+<section class="bloque mt-bloque">
+    <div class="tabla-envoltura">
+        <table id="tabla-usuarios">
+            <thead><tr><th>Usuario</th><th>Correo</th><th>Área y cargo</th><th>Perfil</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Usuarios)
+                {
+                    <tr data-usuario="@u.Usuario">
+                        <td><div class="prod-nombre">@u.NombreCompleto</div><div class="prod-codigo">@u.Usuario</div></td>
+                        <td>@u.Correo</td>
+                        <td>@u.Area<div class="prod-codigo">@u.Cargo</div></td>
+                        <td>@(u.Perfil ?? "—")</td>
+                        <td>
+                            <span class="estado @Formatos.ClaseEstado(u.Estado.ToString())">@u.Estado</span>
+                            @if (u.Bloqueado)
+                            {
+                                <span class="estado est-fallida">Bloqueado</span>
+                            }
+                        </td>
+                        <td class="num">@Formatos.FechaHora(u.UltimoAcceso)</td>
+                        <td class="acciones-fila">
+                            @if (puedeEditar)
+                            {
+                                <a asp-action="Editar" asp-route-id="@u.Id">Editar</a>
+                            }
+                            @if (puedeEliminar && u.Id != User.Id())
+                            {
+                                <form method="post" asp-action="Eliminar" asp-route-id="@u.Id"
+                                      data-confirmar="¿Eliminar la cuenta @u.Usuario? Si ya usó el sistema se desactivará en lugar de eliminarse.">
+                                    <button type="submit" class="enlace-boton">Eliminar</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Usuarios.Count == 0)
+                {
+                    <tr><td colspan="7" class="vacio">No hay usuarios con los filtros elegidos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

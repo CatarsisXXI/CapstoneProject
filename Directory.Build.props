@@ -1,0 +1,14 @@
+<Project>
+  <!-- Configuración común a todos los proyectos de la solución SBI-PE. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- La aplicación necesita la cultura es-PE (S/ y dd/MM/yyyy). -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+    <Authors>Miguel Angel Figueroa Valero</Authors>
+    <Product>SBI-PE · Pharma Elite S.A.C.</Product>
+  </PropertyGroup>
+</Project>

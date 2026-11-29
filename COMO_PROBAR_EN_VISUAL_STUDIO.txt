@@ -1,0 +1,72 @@
+﻿CÓMO PROBAR SBI-PE DESDE VISUAL STUDIO 2026
+Pharma Elite S.A.C. · Versión final v1.0.0 (sprints 1 a 4)
+
+1. REQUISITOS
+   - Visual Studio 2026 Community con la carga de trabajo «Desarrollo de ASP.NET y web»
+     (incluye el SDK de .NET 10). Visual Studio 2022 no compila proyectos net10.0.
+   - SQL Server 2025 Express (o 2022 Express) con autenticación de Windows.
+   - Microsoft Edge (solo para las 5 pruebas con Selenium).
+   - Opcional: MySQL con la copia local de latgroup, solo para «Sincronizar con latgroup».
+
+2. ABRIR LA SOLUCIÓN
+   - Descomprimir el ZIP del proyecto.
+   - Abrir Aplicativo\SBI.PharmaElite.slnx (Archivo > Abrir > Proyecto o solución).
+   - Esperar a que Visual Studio restaure los paquetes NuGet (barra de estado inferior).
+   - Compilar: Compilar > Compilar solución (Ctrl + Mayús + B). Debe terminar con 0 errores y 0 advertencias.
+
+3. CONFIGURAR LA CONEXIÓN (una sola vez)
+   - En el Explorador de soluciones, clic derecho en el proyecto SBI.Web > «Administrar secretos de usuario».
+   - En el archivo secrets.json que se abre, escribir (cambiar el nombre del servidor y las claves):
+
+     {
+       "ConnectionStrings": {
+         "Sbi": "Server=NOMBRE-DEL-EQUIPO\\SQLEXPRESS;Database=PharmaElite_SBI;Trusted_Connection=True;TrustServerCertificate=True"
+       },
+       "Semilla": {
+         "ClaveAdministrador": "Una clave de 10 caracteres o más, con Mayúscula, minúscula, número y símbolo",
+         "ClaveDemo": "Otra clave con las mismas reglas, para los usuarios de demostración"
+       }
+     }
+
+   - Para sincronizar con latgroup se agrega también "Latgroup": "Server=localhost;Database=latgroup;User ID=sbi_lectura;Password=..."
+     dentro de "ConnectionStrings".
+   - En el equipo del autor estos secretos ya están configurados: no hace falta repetirlo.
+
+4. EJECUTAR LA APLICACIÓN
+   - Elegir SBI.Web como proyecto de inicio (clic derecho > «Establecer como proyecto de inicio»).
+   - En la barra superior elegir el perfil «https» y pulsar F5 (o Ctrl + F5 sin depurar).
+   - La primera vez Visual Studio pide confiar en el certificado de desarrollo: aceptar.
+   - En modo desarrollo la aplicación crea la base PharmaElite_SBI si no existe y aplica sus migraciones.
+     También se puede crear desde SQL Server Management Studio con Script_BD\00_crear_base.sql y
+     Script_BD\PharmaElite_SBI.sql.
+   - Ingresar con el usuario «admin» y la clave de Semilla:ClaveAdministrador; el sistema pide cambiarla.
+
+5. USUARIOS DE DEMOSTRACIÓN (uno por perfil)
+   - Ver > Terminal y ejecutar una vez:
+       dotnet run --project src/SBI.Web -- --sembrar-demo
+   - Usuarios: jalmacen, compras, ventas, gerencia y consulta, con la clave de Semilla:ClaveDemo.
+
+6. DATOS PARA PROBAR
+   - En el equipo del autor, la base PharmaElite_SBI ya tiene los datos reales migrados de latgroup.
+   - En otro equipo: ingresar como jalmacen, ir a «Cargas de datos» > «Importar archivo» y subir
+     Aplicativo\referencia\sbi-python\datos\muestras\inventario_muestra.xlsx; o sincronizar con latgroup
+     si se configuró la conexión.
+
+7. RECORRIDO SUGERIDO (guion completo en Aplicativo\docs\GUIA_DEMOSTRACION.md)
+   - consulta: panel con los indicadores arriba; escribir /Reportes/Vencimientos en la barra > «Acceso denegado».
+   - jalmacen: cargas de datos, productos y lotes, conteo físico y exactitud.
+   - compras: menú Análisis > Rotación, Sobreinventario y Sugerencia de reposición; «Exportar a Excel».
+   - gerencia: menú Análisis > Tablero de gestión (quiebres de stock, exactitud y demás indicadores);
+     «Imprimir o guardar en PDF».
+   - admin: Usuarios (solicitudes), Perfiles y permisos, Auditoría de cambios.
+
+8. EJECUTAR LAS PRUEBAS (486)
+   - Prueba > Explorador de pruebas > «Ejecutar todas las pruebas» (Ctrl + R, A).
+   - Las pruebas crean y eliminan su propia base temporal PharmaElite_SBI_Test; no tocan los datos reales.
+   - Usan el servidor DESKTOP-F1JOSS0\SQLEXPRESS. En otro equipo, definir antes de abrir Visual Studio la
+     variable de entorno SBI_PRUEBAS_SERVIDOR con el nombre de su servidor (por ejemplo .\SQLEXPRESS).
+   - Para ejecutar un solo tipo: en el Explorador de pruebas, agrupar por «Rasgos» y ejecutar el grupo
+     Tipo [Unitaria], [Integracion], [Funcional], [Selenium], [Seguridad], [Carga] o [Estres].
+   - Desde la terminal: dotnet test (todas) o dotnet test --filter "Tipo=Unitaria".
+   - Resultado esperado: 486 correctas, 0 con error. Las de carga y estrés tardan más; conviene cerrar
+     otros programas pesados mientras se ejecutan.

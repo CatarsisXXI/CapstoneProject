@@ -1,0 +1,102 @@
+@model ProductosModelo
+@{
+    ViewData["Title"] = "Productos";
+    ViewData["Bajada"] = "Catálogo de productos con su stock total. Los marcados como latgroup se actualizan en cada sincronización.";
+    var f = Model.Filtro;
+    var pagina = Model.Pagina;
+    var puedeCrear = await PermisosVista.TieneAsync(Permisos.ProductosCrear);
+    var puedeEditar = await PermisosVista.TieneAsync(Permisos.ProductosEditar);
+}
+<div class="acciones-pagina">
+    @if (puedeCrear)
+    {
+        <a class="btn btn-primario" asp-action="Crear" id="nuevo-producto"><i class="bi bi-plus-lg"></i>Registrar producto</a>
+    }
+</div>
+
+<section class="bloque mt-bloque">
+    <form method="get" asp-action="Index" class="filtros">
+        <div class="campo-ancho">
+            <label for="q">Buscar</label>
+            <input id="q" name="q" type="search" value="@f.Texto" placeholder="Código, nombre o principio activo" />
+        </div>
+        <div>
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria">
+                <option value="">Todas</option>
+                @foreach (var c in Model.Categorias)
+                {
+                    <option value="@c.Id" selected="@(f.IdCategoria == c.Id)">@c.Nombre</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="laboratorio">Laboratorio</label>
+            <select id="laboratorio" name="laboratorio">
+                <option value="">Todos</option>
+                @foreach (var l in Model.Laboratorios)
+                {
+                    <option value="@l.Id" selected="@(f.IdLaboratorio == l.Id)">@l.Nombre</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="activos" selected="@(f.Estado == "activos")">Activos</option>
+                <option value="inactivos" selected="@(f.Estado == "inactivos")">Inactivos</option>
+                <option value="todos" selected="@(f.Estado == "todos")">Todos</option>
+            </select>
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+            <a class="btn btn-secundario" asp-action="Index">Limpiar</a>
+        </div>
+    </form>
+</section>
+
+<section class="bloque mt-bloque">
+    <p class="texto-suave" id="total-productos">@Formatos.Entero(pagina.Total) producto(s)</p>
+    <div class="tabla-envoltura">
+        <table id="tabla-productos">
+            <thead>
+                <tr><th>Producto</th><th>Categoría</th><th>Laboratorio</th><th class="num">Stock total</th><th class="num">Mínimo</th><th class="num">Máximo</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in pagina.Filas)
+                {
+                    <tr data-codigo="@p.Codigo">
+                        <td>
+                            <a class="prod-nombre" asp-action="Detalle" asp-route-id="@p.Id">@p.Nombre</a>
+                            <div class="prod-codigo">
+                                @p.Codigo
+                                @if (p.Origen == OrigenDato.Latgroup)
+                                {
+                                    <span class="etiqueta" title="@(p.ModificadoEnSbi ? "Proviene de latgroup y se modificó en el SBI" : "Proviene de latgroup")">latgroup@(p.ModificadoEnSbi ? " · modificado" : string.Empty)</span>
+                                }
+                            </div>
+                        </td>
+                        <td>@p.Categoria</td>
+                        <td>@(p.Laboratorio ?? "—")</td>
+                        <td class="num">@Formatos.Cantidad(p.StockTotal) <span class="texto-suave">@p.Unidad</span></td>
+                        <td class="num">@Formatos.Cantidad(p.StockMinimo)</td>
+                        <td class="num">@(p.StockMaximo is { } maximo ? Formatos.Cantidad(maximo) : "—")</td>
+                        <td><span class="estado @(p.Activo ? "est-normal" : "est-inactivo")">@(p.Activo ? "Activo" : "Inactivo")</span></td>
+                        <td class="acciones-fila">
+                            <a asp-action="Detalle" asp-route-id="@p.Id">Ver</a>
+                            @if (puedeEditar)
+                            {
+                                <a asp-action="Editar" asp-route-id="@p.Id">Editar</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (pagina.Filas.Count == 0)
+                {
+                    <tr><td colspan="8" class="vacio">No hay productos con los filtros elegidos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="@(new PaginacionModelo(pagina.Pagina, pagina.Paginas, n => Url.Action("Index", Model.Ruta(n))))" />
+</section>

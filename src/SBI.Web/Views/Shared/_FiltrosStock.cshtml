@@ -1,0 +1,89 @@
+@model FiltrosStockVista
+@* Filtros en la cadena de consulta (HU11): se combinan todos a la vez y «Limpiar» vuelve a la vista completa. *@
+<form method="get" action="@Model.Accion" class="filtros" aria-label="Filtros">
+    <div class="campo-ancho">
+        <label for="q">Buscar producto</label>
+        <input id="q" name="q" type="search" value="@Model.Filtro.Q" placeholder="Código, nombre o principio activo" />
+    </div>
+    <div>
+        <label for="categoria">Categoría</label>
+        <select id="categoria" name="categoria">
+            <option value="">Todas</option>
+            @foreach (var o in Model.Opciones.Categorias)
+            {
+                <option value="@o.Id" selected="@(Model.Filtro.Categoria == o.Id)">@o.Nombre</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="proveedor">Proveedor</label>
+        <select id="proveedor" name="proveedor">
+            <option value="">Todos</option>
+            @foreach (var o in Model.Opciones.Proveedores)
+            {
+                <option value="@o.Id" selected="@(Model.Filtro.Proveedor == o.Id)">@o.Nombre</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="laboratorio">Laboratorio</label>
+        <select id="laboratorio" name="laboratorio">
+            <option value="">Todos</option>
+            @foreach (var o in Model.Opciones.Laboratorios)
+            {
+                <option value="@o.Id" selected="@(Model.Filtro.Laboratorio == o.Id)">@o.Nombre</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="almacen">Almacén</label>
+        <select id="almacen" name="almacen">
+            <option value="">Todos</option>
+            @foreach (var o in Model.Opciones.Almacenes)
+            {
+                <option value="@o.Id" selected="@(Model.Filtro.Almacen == o.Id)">@o.Nombre</option>
+            }
+        </select>
+    </div>
+    @if (Model.IncluirEstado)
+    {
+        <div>
+            <label for="estado">Estado del stock</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                @foreach (var e in new[] { "Sin stock", "Bajo mínimo", "Normal", "Sobreinventario" })
+                {
+                    <option value="@e" selected="@(Model.Filtro.Estado == e)">@e</option>
+                }
+            </select>
+        </div>
+    }
+    @if (Model.Cortes is { Count: > 0 } cortes)
+    {
+        <div>
+            <label for="corte">Fecha de corte</label>
+            <select id="corte" name="corte">
+                <option value="">Vigente (en vivo)</option>
+                @foreach (var c in cortes)
+                {
+                    <option value="@c.IdCorte" selected="@(Model.Filtro.Corte == c.IdCorte)">@Formatos.FechaHora(c.FechaHora)</option>
+                }
+            </select>
+        </div>
+    }
+    @if (Model.Filtro.Orden is not null)
+    {
+        <input type="hidden" name="orden" value="@Model.Filtro.Orden" />
+        @if (Model.Filtro.Desc)
+        {
+            <input type="hidden" name="desc" value="true" />
+        }
+    }
+    <div class="filtros-acciones">
+        <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+        @if (Model.Filtro.HayFiltros)
+        {
+            <a class="btn btn-secundario" href="@Model.Accion" id="limpiar-filtros">Limpiar filtros</a>
+        }
+    </div>
+</form>

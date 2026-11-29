@@ -1,0 +1,62 @@
+@model UsuariosReporteModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Usuarios y perfiles";
+    ViewData["Bajada"] = "Usuarios con acceso al sistema y el perfil asignado a cada uno (HU15 CA3).";
+}
+@section Filtros {
+    <form method="get" asp-action="Usuarios" class="filtros" aria-label="Filtros">
+        <div>
+            <label for="perfil">Perfil</label>
+            <select id="perfil" name="perfil">
+                <option value="">Todos</option>
+                @foreach (var p in Model.Perfiles)
+                {
+                    <option value="@p" selected="@(Model.Perfil == p)">@p</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                @foreach (var e in Enum.GetValues<EstadoUsuario>())
+                {
+                    <option value="@e" selected="@(Model.Estado == e)">@e</option>
+                }
+            </select>
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+            @if (Model.Perfil is not null || Model.Estado is not null)
+            {
+                <a class="btn btn-secundario" asp-action="Usuarios" id="limpiar-filtros">Limpiar filtros</a>
+            }
+        </div>
+    </form>
+}
+<section class="bloque">
+    <div class="tabla-envoltura">
+        <table id="tabla-usuarios">
+            <thead><tr><th>Usuario</th><th>Perfil</th><th>Área y cargo</th><th>Estado</th><th>Registrado</th><th>Último acceso</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Usuarios)
+                {
+                    <tr data-usuario="@u.Usuario">
+                        <td><div class="prod-nombre">@u.NombreCompleto</div><div class="prod-codigo">@u.Usuario</div></td>
+                        <td>@(u.Perfil ?? "—")</td>
+                        <td>@u.Area<div class="prod-codigo">@u.Cargo</div></td>
+                        <td><span class="estado @Formatos.ClaseEstado(u.Estado.ToString())">@u.Estado</span>@if (u.Bloqueado)
+                            { <span class="estado est-fallida">Bloqueado</span> }</td>
+                        <td class="num">@Formatos.Fecha(u.FechaRegistro)</td>
+                        <td class="num">@Formatos.FechaHora(u.UltimoAcceso)</td>
+                    </tr>
+                }
+                @if (Model.Usuarios.Count == 0)
+                {
+                    <tr><td colspan="6" class="vacio">No hay usuarios con los filtros elegidos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,103 @@
+@model UsuarioEdicionModelo
+@{
+    var f = Model.Formulario;
+    var edicion = Model.Usuario is not null;
+    ViewData["Title"] = edicion ? $"Editar usuario {f.Usuario}" : "Registrar usuario";
+    ViewData["Bajada"] = edicion
+        ? "Un cambio de perfil o de estado cierra las sesiones abiertas del usuario en menos de un minuto."
+        : "La cuenta queda activa; el usuario debe cambiar la contraseña temporal en su primer ingreso.";
+}
+<a class="volver" asp-action="Index"><i class="bi bi-arrow-left"></i>Volver a usuarios</a>
+
+<div class="rejilla rejilla-2">
+    <section class="bloque">
+        <form method="post" asp-action="@(edicion ? "Editar" : "Crear")" asp-route-id="@f.Id" novalidate>
+            <div asp-validation-summary="ModelOnly" class="mensaje mensaje-error"></div>
+            <div class="rejilla rejilla-2-iguales">
+                <div class="campo">
+                    <label asp-for="Formulario.Usuario"></label>
+                    <input asp-for="Formulario.Usuario" name="Usuario" readonly="@edicion" />
+                    <span class="campo-error">@ErrorDe("Usuario")</span>
+                </div>
+                <div class="campo">
+                    <label asp-for="Formulario.NombreCompleto"></label>
+                    <input asp-for="Formulario.NombreCompleto" name="NombreCompleto" />
+                    <span class="campo-error">@ErrorDe("NombreCompleto")</span>
+                </div>
+                <div class="campo">
+                    <label asp-for="Formulario.Correo"></label>
+                    <input asp-for="Formulario.Correo" name="Correo" type="email" />
+                    <span class="campo-error">@ErrorDe("Correo")</span>
+                </div>
+                <div class="campo">
+                    <label asp-for="Formulario.Perfil"></label>
+                    <select asp-for="Formulario.Perfil" name="Perfil">
+                        <option value="">Selecciona un perfil</option>
+                        @foreach (var p in Model.Perfiles)
+                        {
+                            <option value="@p" selected="@(f.Perfil == p)">@p</option>
+                        }
+                    </select>
+                    <span class="campo-error">@ErrorDe("Perfil")</span>
+                </div>
+                <div class="campo">
+                    <label asp-for="Formulario.Area"></label>
+                    <input asp-for="Formulario.Area" name="Area" />
+                </div>
+                <div class="campo">
+                    <label asp-for="Formulario.Cargo"></label>
+                    <input asp-for="Formulario.Cargo" name="Cargo" />
+                </div>
+                @if (edicion)
+                {
+                    <div class="campo">
+                        <label asp-for="Formulario.Estado"></label>
+                        <select asp-for="Formulario.Estado" name="Estado">
+                            @foreach (var e in Enum.GetValues<EstadoUsuario>())
+                            {
+                                <option value="@e" selected="@(f.Estado == e)">@e</option>
+                            }
+                        </select>
+                        <span class="campo-error">@ErrorDe("Estado")</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="campo">
+                        <label asp-for="Formulario.Clave"></label>
+                        <input asp-for="Formulario.Clave" name="Clave" autocomplete="new-password" />
+                        <span class="campo-error">@ErrorDe("Clave")</span>
+                    </div>
+                }
+            </div>
+            <button class="btn btn-primario" type="submit"><i class="bi bi-save"></i>Guardar</button>
+        </form>
+    </section>
+
+    @if (edicion)
+    {
+        <section class="bloque">
+            <h2>Restablecer contraseña</h2>
+            <p class="ayuda">Asigna una contraseña temporal; el usuario deberá cambiarla al ingresar. También desbloquea la cuenta.</p>
+            <form method="post" asp-action="RestablecerClave" asp-route-id="@f.Id">
+                <div class="campo">
+                    <label for="clave-temporal">Contraseña temporal</label>
+                    <input id="clave-temporal" name="clave" type="password" autocomplete="new-password" required />
+                </div>
+                <button class="btn btn-secundario" type="submit"><i class="bi bi-key"></i>Restablecer</button>
+            </form>
+            <dl class="datos mt-bloque">
+                <div><dt>Registrado el</dt><dd>@Formatos.FechaHora(Model.Usuario!.FechaRegistro)</dd></div>
+                <div><dt>Último acceso</dt><dd>@Formatos.FechaHora(Model.Usuario.UltimoAcceso)</dd></div>
+                @if (Model.Usuario.MotivoRechazo is not null)
+                {
+                    <div><dt>Motivo del rechazo</dt><dd>@Model.Usuario.MotivoRechazo</dd></div>
+                }
+            </dl>
+        </section>
+    }
+</div>
+@functions {
+    private string? ErrorDe(string campo) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.Errors.Count > 0 ? string.Join(" ", e.Errors.Select(x => x.ErrorMessage)) : null;
+}

@@ -1,0 +1,48 @@
+@using SBI.Dominio.Enumeraciones
+@model AlertasPanelModelo
+@* HU02: productos sin stock o bajo mínimo, del más crítico al menos crítico (REQUISITOS §7.3). *@
+<section class="bloque" id="alertas-stock" aria-labelledby="titulo-alertas">
+    <div class="bloque-cabecera">
+        <h2 id="titulo-alertas"><i class="bi bi-bell"></i> Alertas de stock</h2>
+        @if (Model.Total > 0 && Model.EnlaceTodas is not null)
+        {
+            <a href="@Model.EnlaceTodas" id="ver-alertas">Ver las @Formatos.Entero(Model.Total) alertas</a>
+        }
+    </div>
+    @if (Model.Total == 0)
+    {
+        <p class="sin-alertas" id="sin-alertas"><i class="bi bi-check-circle"></i> No hay alertas activas: ningún producto está sin stock ni por debajo de su mínimo.</p>
+    }
+    else
+    {
+        <p class="ayuda">
+            @Formatos.Entero(Model.Total) producto(s) necesitan reposición. Primero los que no tienen stock disponible; luego los que están bajo el
+            mínimo, de menor a mayor cobertura.
+        </p>
+        <ol class="alertas" id="lista-alertas">
+            @foreach (var a in Model.Primeras)
+            {
+                var critico = a.Estado == EstadoStock.SinStock;
+                <li class="alerta @(critico ? "alerta-critica" : "alerta-ambar")" data-alerta="@a.Codigo">
+                    <span class="estado @Formatos.ClaseEstado(CodigoBd.Codigo(a.Estado))">@CodigoBd.Codigo(a.Estado)</span>
+                    <span class="alerta-producto">
+                        <span class="prod-nombre">@a.Nombre</span>
+                        <span class="prod-codigo">@a.Codigo · @a.Categoria</span>
+                    </span>
+                    <span class="alerta-cifras num">
+                        @if (a.Minimo > 0)
+                        {
+                            @($"{Formatos.Cantidad(a.Disponible)} de {Formatos.Cantidad(a.Minimo)} {a.Unidad}")
+                            <span class="prod-codigo">faltan @Formatos.Cantidad(a.Faltante)</span>
+                        }
+                        else
+                        {
+                            @($"{Formatos.Cantidad(a.Disponible)} {a.Unidad}")
+                            <span class="prod-codigo">sin mínimo definido</span>
+                        }
+                    </span>
+                </li>
+            }
+        </ol>
+    }
+</section>

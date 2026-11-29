@@ -1,0 +1,51 @@
+@model IReadOnlyList<Indicador>
+@{
+    static string TextoTono(TonoIndicador tono) => tono switch
+    {
+        TonoIndicador.Critico => "Crítico",
+        TonoIndicador.Alerta => "Requiere atención",
+        TonoIndicador.Normal => "Adecuado",
+        TonoIndicador.Sobre => "Exceso",
+        _ => string.Empty
+    };
+}
+@if (Model.Count > 0)
+{
+    <div class="indicadores">
+        @foreach (var i in Model)
+        {
+            var clase = "indicador tono-" + i.Tono.ToString().ToLowerInvariant();
+            var tono = TextoTono(i.Tono);
+            if (i.Enlace is not null)
+            {
+                <a class="@clase" href="@i.Enlace" data-indicador="@i.Codigo">
+                    <div class="indicador-cabecera"><i class="bi @i.Icono" aria-hidden="true"></i><span>@i.Titulo</span></div>
+                    <div class="indicador-valor num">@i.Valor</div>
+                    @if (i.Detalle is not null)
+                    {
+                        <div class="indicador-detalle">@i.Detalle</div>
+                    }
+                    @if (tono.Length > 0)
+                    {
+                        <span class="indicador-tono">@tono</span>
+                    }
+                </a>
+            }
+            else
+            {
+                <div class="@clase" data-indicador="@i.Codigo">
+                    <div class="indicador-cabecera"><i class="bi @i.Icono" aria-hidden="true"></i><span>@i.Titulo</span></div>
+                    <div class="indicador-valor num">@i.Valor</div>
+                    @if (i.Detalle is not null)
+                    {
+                        <div class="indicador-detalle">@i.Detalle</div>
+                    }
+                    @if (tono.Length > 0)
+                    {
+                        <span class="indicador-tono">@tono</span>
+                    }
+                </div>
+            }
+        }
+    </div>
+}

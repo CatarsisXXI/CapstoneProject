@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>SBI.Infraestructura</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="MySqlConnector" />
+    <PackageReference Include="ClosedXML" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SBI.Dominio\SBI.Dominio.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Vistas, funciones, procedimientos y disparadores: database/sql, ejecutados desde las migraciones. -->
+    <EmbeddedResource Include="..\..\database\sql\*.sql" LogicalName="SBI.Sql.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SBI.Pruebas" />
+  </ItemGroup>
+
+</Project>

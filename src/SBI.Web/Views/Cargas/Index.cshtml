@@ -1,0 +1,95 @@
+@model CargasModelo
+@{
+    ViewData["Title"] = "Cargas de datos";
+    ViewData["Bajada"] = "Actualiza el inventario desde latgroup o desde un archivo. Cada fila se valida antes de incorporarla; si se rechaza más del 20 %, la carga se anula y los datos anteriores quedan intactos.";
+}
+
+@if (Model.Resultado is { } resultado)
+{
+    <partial name="_ResumenCarga" model="resultado" />
+    @if (Model.VerHistorial)
+    {
+        <p class="mt-bloque"><a asp-controller="Reportes" asp-action="Carga" asp-route-id="@resultado.Carga.Id">Ver el detalle completo de la carga, con cada fila rechazada</a></p>
+    }
+}
+
+@if (Model.PuedeEjecutar)
+{
+    <div class="rejilla rejilla-2-iguales mt-bloque">
+        <section class="bloque">
+            <h2><i class="bi bi-arrow-repeat"></i> Sincronizar con latgroup</h2>
+            <p class="ayuda">Lee latgroup en modo de solo lectura y actualiza productos, lotes, stock y catálogos. Los datos modificados en el SBI no se sobrescriben: se informan como diferencias.</p>
+            <form method="post" asp-action="Sincronizar" data-procesando="Sincronizando, espera un momento…">
+                <label class="casilla"><input type="checkbox" name="simular" value="true" /> Solo simular (muestra el resumen sin modificar datos)</label>
+                <button class="btn btn-primario mt-bloque" type="submit"><i class="bi bi-arrow-repeat"></i>Sincronizar ahora</button>
+            </form>
+        </section>
+
+        <section class="bloque">
+            <h2><i class="bi bi-file-earmark-arrow-up"></i> Importar archivo</h2>
+            <p class="ayuda">Excel (.xlsx) o CSV con la plantilla del Sprint 1, hasta @Model.TamanoMaximoMb MB. Los productos administrados desde latgroup se rechazan: actualízalos con la sincronización.</p>
+            <form method="post" asp-action="Importar" enctype="multipart/form-data" class="zona-carga" data-procesando="Procesando el archivo…">
+                <label for="archivo">Selecciona el archivo de inventario</label>
+                <input id="archivo" name="archivo" type="file" accept=".xlsx,.csv" required />
+                <div><button class="btn btn-primario" type="submit"><i class="bi bi-upload"></i>Iniciar carga</button></div>
+            </form>
+            <p class="mt-bloque"><a asp-action="Plantilla"><i class="bi bi-download"></i> Descargar plantilla de carga</a></p>
+        </section>
+    </div>
+}
+
+<div class="rejilla rejilla-2 mt-bloque">
+    <section class="bloque">
+        <h2>Últimas cargas</h2>
+        <div class="tabla-envoltura">
+            <table id="tabla-recientes">
+                <thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Origen</th><th class="derecha">Leídas</th><th class="derecha">Rechazadas</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var fila in Model.Recientes)
+                    {
+                        var c = fila.Carga;
+                        <tr>
+                            <td class="num">
+                                @if (Model.VerHistorial)
+                                {
+                                    <a asp-controller="Reportes" asp-action="Carga" asp-route-id="@c.Id">@Formatos.FechaHora(c.FechaInicio)</a>
+                                }
+                                else
+                                {
+                                    @Formatos.FechaHora(c.FechaInicio)
+                                }
+                            </td>
+                            <td>@CodigoBd.Texto(c.Tipo)</td>
+                            <td>@c.Origen</td>
+                            <td class="derecha num">@Formatos.Entero(c.FilasLeidas)</td>
+                            <td class="derecha num">@Formatos.Entero(c.FilasRechazadas)</td>
+                            <td><span class="estado @Formatos.ClaseEstado(CodigoBd.Codigo(c.Estado))">@CodigoBd.Texto(c.Estado)</span></td>
+                        </tr>
+                    }
+                    @if (Model.Recientes.Count == 0)
+                    {
+                        <tr><td colspan="6" class="vacio">Aún no se ha realizado ninguna carga.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="bloque">
+        <h2>Qué hace el proceso</h2>
+        <ol class="pasos">
+            <li>Lee la fuente y verifica que tenga la estructura esperada.</li>
+            <li>Guarda las filas en el área de preparación (staging), sin modificarlas.</li>
+            <li>Valida cada fila: campos vacíos, números, fechas, RUC y duplicados.</li>
+            <li>Aplica las filas válidas al inventario y registra las rechazadas con su motivo.</li>
+            <li>Guarda un corte histórico para los reportes y Power BI.</li>
+        </ol>
+        <p class="ayuda mt-bloque">Columnas del archivo (las resaltadas son obligatorias):</p>
+        <div class="columnas">
+            @foreach (var c in SBI.Infraestructura.Cargas.FuenteArchivo.Columnas)
+            {
+                <span class="columna @(SBI.Infraestructura.Cargas.FuenteArchivo.Obligatorias.Contains(c) ? "obligatoria" : string.Empty)">@c</span>
+            }
+        </div>
+    </section>
+</div>

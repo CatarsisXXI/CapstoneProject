@@ -1,0 +1,95 @@
+@model CatalogoEdicionModelo
+@{
+    var tipo = Model.Tipo;
+    var f = Model.Formulario;
+    var edicion = Model.Actual is not null;
+    var singular = CatalogoServicio.Singular(tipo);
+    ViewData["Title"] = edicion ? $"Editar {singular}" : $"Registrar {singular}";
+    ViewData["Bajada"] = tipo == TipoCatalogo.Proveedores
+        ? "El RUC es opcional; si lo indicas debe tener 11 dígitos, un prefijo válido y el dígito verificador correcto."
+        : "El nombre debe ser único dentro del catálogo.";
+}
+<partial name="_Pestanas" model="tipo" />
+<a class="volver mt-bloque" asp-action="Index"><i class="bi bi-arrow-left"></i>Volver a @CatalogoServicio.Titulo(tipo).ToLowerInvariant()</a>
+
+<section class="bloque">
+    @if (Model.Actual?.Origen == OrigenDato.Latgroup)
+    {
+        <div class="aviso-origen" id="aviso-origen">
+            <i class="bi bi-info-circle"></i>
+            Este elemento proviene de <strong>latgroup</strong>: si cambia en la fuente, la próxima sincronización actualizará su nombre y su estado.
+            @if (tipo == TipoCatalogo.Almacenes)
+            {
+                <text>Si cuenta como stock disponible lo decide siempre el SBI.</text>
+            }
+        </div>
+    }
+    <form method="post" asp-action="@(edicion ? "Editar" : "Crear")" asp-route-id="@f.Id" novalidate>
+        <div class="mensaje mensaje-error @(ErrorDe(string.Empty) is null ? "oculto" : null)">@ErrorDe(string.Empty)</div>
+        <div class="formulario">
+            @if (tipo is TipoCatalogo.Unidades or TipoCatalogo.Almacenes)
+            {
+                <div class="campo">
+                    <label for="Codigo">Código</label>
+                    <input id="Codigo" name="Codigo" value="@f.Codigo" maxlength="@(tipo == TipoCatalogo.Unidades ? 10 : 20)" class="@ClaseError("Codigo")" />
+                    <span class="campo-error">@ErrorDe("Codigo")</span>
+                </div>
+            }
+            <div class="campo">
+                <label for="Nombre">@(tipo == TipoCatalogo.Proveedores ? "Razón social" : "Nombre")</label>
+                <input id="Nombre" name="Nombre" value="@f.Nombre" class="@ClaseError("Nombre")" />
+                <span class="campo-error">@ErrorDe("Nombre")</span>
+            </div>
+            @if (tipo == TipoCatalogo.Categorias)
+            {
+                <div class="campo">
+                    <label for="Descripcion">Descripción</label>
+                    <input id="Descripcion" name="Descripcion" value="@f.Descripcion" maxlength="200" class="@ClaseError("Descripcion")" />
+                    <span class="campo-error">@ErrorDe("Descripcion")</span>
+                </div>
+            }
+            @if (tipo == TipoCatalogo.Proveedores)
+            {
+                <div class="campo">
+                    <label for="Ruc">RUC</label>
+                    <input id="Ruc" name="Ruc" value="@f.Ruc" inputmode="numeric" maxlength="11" class="@ClaseError("Ruc")" />
+                    <span class="campo-error">@ErrorDe("Ruc")</span>
+                </div>
+            }
+            @if (tipo == TipoCatalogo.Almacenes)
+            {
+                <div class="campo">
+                    <label for="TipoAlmacen">Tipo de almacén</label>
+                    <select id="TipoAlmacen" name="TipoAlmacen">
+                        @foreach (var t in Enum.GetValues<TipoAlmacen>())
+                        {
+                            <option value="@t" selected="@((f.TipoAlmacen ?? TipoAlmacen.Aprobados) == t)">@CodigoBd.Texto(t)</option>
+                        }
+                    </select>
+                </div>
+                <div class="campo">
+                    <label class="casilla">
+                        <input type="checkbox" name="CuentaDisponible" value="true" checked="@f.CuentaDisponible" id="CuentaDisponible" />
+                        <input type="hidden" name="CuentaDisponible" value="false" />
+                        Cuenta como stock disponible
+                    </label>
+                    <p class="ayuda">Desmárcalo en cuarentena, contramuestras, devoluciones y bajas: su stock se informa pero no se ofrece como disponible.</p>
+                </div>
+            }
+            <div class="campo">
+                <label class="casilla">
+                    <input type="checkbox" name="Activo" value="true" checked="@f.Activo" id="Activo" />
+                    <input type="hidden" name="Activo" value="false" />
+                    Activo
+                </label>
+            </div>
+        </div>
+        <button class="btn btn-primario" type="submit"><i class="bi bi-save"></i>Guardar</button>
+    </form>
+</section>
+@functions {
+    private string? ErrorDe(string campo) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.Errors.Count > 0 ? string.Join(" ", e.Errors.Select(x => x.ErrorMessage)) : null;
+
+    private string? ClaseError(string campo) => ErrorDe(campo) is null ? null : "input-validation-error";
+}

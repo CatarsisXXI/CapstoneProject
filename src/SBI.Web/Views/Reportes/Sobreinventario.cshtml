@@ -1,0 +1,66 @@
+@model AnalisisModelo<FilaSobreinventario>
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Sobreinventario";
+    ViewData["Bajada"] = "Productos con más stock del necesario: por encima de su máximo, sin ventas en el periodo o con stock para demasiados días.";
+    var f = Model.Filtro;
+    var u = Model.Umbrales;
+    var columnas = 7 + (Model.VerCostos ? 1 : 0);
+    var verDetalle = await PermisosVista.TieneAsync(Permisos.VerReporte("R01"));
+}
+@section Filtros {
+    <partial name="_FiltrosAnalisis" model="Model.Filtros" />
+}
+
+<section class="bloque">
+    <div class="resumen-filtro">
+        <span id="resumen-resultados"><strong class="num">@Formatos.Entero(Model.Total)</strong> producto(s) en sobreinventario@(f.HayFiltros ? " con los filtros aplicados" : string.Empty)</span>
+        <span>Ordenado por <strong>motivo</strong> y <strong>exceso</strong></span>
+    </div>
+    <p class="ayuda">
+        Exceso: lo que pasa del máximo; todo el stock si no hubo ventas; o lo que pasa de @u.DiasCoberturaExceso días de consumo promedio.
+        Conviene no volver a comprar estos productos hasta que se normalicen.
+    </p>
+    <div class="tabla-envoltura">
+        <table id="tabla-sobreinventario">
+            <thead>
+                <tr>
+                    <th>Producto</th><th class="derecha">Disponible</th><th class="derecha">Máximo</th><th class="derecha">Consumo diario</th>
+                    <th class="derecha">Días de inventario</th><th class="derecha">Exceso</th>
+                    @if (Model.VerCostos)
+                    {
+                        <th class="derecha">Valor del exceso</th>
+                    }
+                    <th>Motivo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Model.Filas)
+                {
+                    var p = x.Producto;
+                    <tr data-producto="@p.Codigo" data-motivo="@CodigoBd.Codigo(x.Motivo)">
+                        <td>
+                            <div class="prod-nombre">@if (verDetalle) { <a asp-action="Producto" asp-route-id="@p.IdProducto">@p.Nombre</a> } else { @p.Nombre }</div>
+                            <div class="prod-codigo">@p.Codigo · @p.Categoria</div>
+                        </td>
+                        <td class="derecha num">@Formatos.Cantidad(p.Disponible)<div class="prod-codigo">@p.Unidad</div></td>
+                        <td class="derecha num">@(p.Maximo is { } m ? Formatos.Cantidad(m) : "—")</td>
+                        <td class="derecha num">@Formatos.Cantidad(Math.Round(p.ConsumoDiario, 2))</td>
+                        <td class="derecha num">@(p.DiasInventario is { } d ? Formatos.Cantidad(Math.Round(d, 0)) : "—")</td>
+                        <td class="derecha num">@Formatos.Cantidad(Math.Round(x.Exceso, 2))</td>
+                        @if (Model.VerCostos)
+                        {
+                            <td class="derecha num">@Formatos.Soles(x.ValorExceso)</td>
+                        }
+                        <td><span class="estado est-sobreinventario">@CodigoBd.Texto(x.Motivo)</span></td>
+                    </tr>
+                }
+                @if (Model.Total == 0)
+                {
+                    <tr><td colspan="@columnas" class="vacio" id="sin-resultados">No hay productos en sobreinventario: el stock de cada producto está dentro de su máximo y de @u.DiasCoberturaExceso días de consumo.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="@(new PaginacionModelo(Model.Pagina, Model.Paginas, n => Url.Action("Sobreinventario", f.Ruta(new { pagina = n }))))" />
+</section>

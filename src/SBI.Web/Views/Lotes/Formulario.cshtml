@@ -1,0 +1,98 @@
+@model LoteEdicionModelo
+@{
+    var f = Model.Formulario;
+    var p = Model.Producto;
+    var actual = Model.Actual;
+    var edicion = actual is not null;
+    ViewData["Title"] = edicion ? $"Editar lote {actual!.NumeroLote}" : "Registrar lote";
+    ViewData["Bajada"] = $"{p.Codigo} · {p.Nombre}";
+}
+@if (edicion)
+{
+    <a class="volver" asp-action="Detalle" asp-route-id="@f.Id"><i class="bi bi-arrow-left"></i>Volver al lote</a>
+}
+else
+{
+    <a class="volver" asp-controller="Productos" asp-action="Detalle" asp-route-id="@p.Id"><i class="bi bi-arrow-left"></i>Volver al producto</a>
+}
+
+<section class="bloque">
+    @if (actual?.Origen == OrigenDato.Latgroup)
+    {
+        <div class="aviso-origen" id="aviso-origen">
+            <i class="bi bi-exclamation-circle"></i>
+            Este lote proviene de <strong>latgroup</strong>. Si cambias sus datos, la sincronización dejará de sobrescribirlos y las diferencias se
+            informarán en el resumen de cada carga. Su stock se sigue actualizando desde la fuente.
+        </div>
+    }
+    <form method="post" asp-action="@(edicion ? "Editar" : "Crear")" asp-route-id="@f.Id" asp-route-producto="@(edicion ? null : p.Id)" novalidate>
+        <div class="mensaje mensaje-error @(ErrorDe(string.Empty) is null ? "oculto" : null)" id="error-general">@ErrorDe(string.Empty)</div>
+        <input type="hidden" name="Version" value="@(f.Version is { Length: > 0 } v ? Convert.ToBase64String(v) : null)" />
+        <div class="formulario">
+            <div class="campo">
+                <label for="NumeroLote">Número de lote</label>
+                <input id="NumeroLote" name="NumeroLote" value="@Valor("NumeroLote", f.NumeroLote)" maxlength="50" class="@ClaseError("NumeroLote")" />
+                <span class="campo-error">@ErrorDe("NumeroLote")</span>
+            </div>
+            <div class="campo">
+                <label for="IdProveedor">Proveedor</label>
+                <select id="IdProveedor" name="IdProveedor" class="@ClaseError("IdProveedor")">
+                    <option value="">Sin proveedor</option>
+                    @foreach (var o in Model.Proveedores)
+                    {
+                        <option value="@o.Id" selected="@(f.IdProveedor == o.Id)">@o.Nombre</option>
+                    }
+                </select>
+                <span class="campo-error">@ErrorDe("IdProveedor")</span>
+            </div>
+            <div class="campo">
+                <label for="FechaFabricacion">Fecha de fabricación</label>
+                <input id="FechaFabricacion" name="FechaFabricacion" type="date" value="@Valor("FechaFabricacion", f.FechaFabricacion?.ToString("yyyy-MM-dd"))" class="@ClaseError("FechaFabricacion")" />
+                <span class="campo-error">@ErrorDe("FechaFabricacion")</span>
+            </div>
+            <div class="campo">
+                <label for="FechaVencimiento">Fecha de vencimiento</label>
+                <input id="FechaVencimiento" name="FechaVencimiento" type="date" value="@Valor("FechaVencimiento", f.FechaVencimiento?.ToString("yyyy-MM-dd"))" class="@ClaseError("FechaVencimiento")" />
+                <span class="campo-error">@ErrorDe("FechaVencimiento")</span>
+            </div>
+            @if (Model.VerCostos)
+            {
+                <div class="campo">
+                    <label for="CostoUnitario">Costo unitario (S/)</label>
+                    <input id="CostoUnitario" name="CostoUnitario" type="number" min="0" step="any" inputmode="decimal"
+                           value="@Valor("CostoUnitario", f.CostoUnitario?.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture))" class="@ClaseError("CostoUnitario")" />
+                    <span class="campo-error">@ErrorDe("CostoUnitario")</span>
+                </div>
+            }
+        </div>
+
+        @if (!edicion)
+        {
+            <h2 class="mt-bloque">Stock inicial por almacén</h2>
+            <p class="ayuda">Deja vacío o en 0 los almacenes donde el lote no tiene stock. Cada cantidad se registra como movimiento de ingreso.</p>
+            <div class="formulario" id="stock-inicial">
+                @foreach (var a in Model.Almacenes)
+                {
+                    var campo = LoteServicio.CampoStock(a.Id);
+                    f.StockInicial.TryGetValue(a.Id, out var cantidad);
+                    <div class="campo">
+                        <label for="stock-@a.Id">@a.Nombre</label>
+                        <input id="stock-@a.Id" name="@campo" type="number" min="0" step="any" inputmode="decimal"
+                               value="@Valor(campo, cantidad?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" class="@ClaseError(campo)" />
+                        <span class="campo-error">@ErrorDe(campo)</span>
+                    </div>
+                }
+            </div>
+        }
+        <button class="btn btn-primario" type="submit"><i class="bi bi-save"></i>Guardar</button>
+    </form>
+</section>
+@functions {
+    private string? ErrorDe(string campo) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.Errors.Count > 0 ? string.Join(" ", e.Errors.Select(x => x.ErrorMessage)) : null;
+
+    private string? ClaseError(string campo) => ErrorDe(campo) is null ? null : "input-validation-error";
+
+    private string? Valor(string campo, string? valor) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.AttemptedValue is not null ? e.AttemptedValue : valor;
+}

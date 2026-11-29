@@ -1,0 +1,37 @@
+# Compilación y Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+TestResults/
+publish/
+artifacts/
+
+# Bitácoras y archivos temporales
+logs/
+*.log
+*.tmp
+
+# Secretos y configuración local (nunca se versionan)
+.env
+.env.*
+!.env.example
+appsettings.Production.json
+appsettings.*.local.json
+*.pfx
+.mylogin.cnf
+
+# Copias de bases de datos (contienen datos de la empresa; se guardan fuera del repositorio)
+*.bak
+*.mdf
+*.ldf
+respaldos/
+dump*.sql
+latgroup*.sql
+
+# Python del Sprint 1 (solo referencia)
+referencia/**/.venv/
+referencia/**/__pycache__/
+referencia/**/*.db

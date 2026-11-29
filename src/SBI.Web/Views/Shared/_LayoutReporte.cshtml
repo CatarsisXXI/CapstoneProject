@@ -1,0 +1,40 @@
+@inject CargaConsultaServicio CargasImpresion
+@{
+    // Orden obligatorio de toda pantalla de consulta (RNF11, DD21):
+    // encabezado (en _Layout) → #indicadores → #filtros → #contenido.
+    Layout = "_Layout";
+    var indicadores = ViewData[IndicadoresViewComponent.ClaveViewData] as IReadOnlyList<Indicador>;
+    var hayFiltros = IsSectionDefined("Filtros");
+    var exportar = ViewData[SBI.Web.Controllers.ReportesController.ClaveExportar] as string;
+    var actualizadoImpresion = await CargasImpresion.UltimaActualizacionAsync();
+}
+@* Versión impresa (HU12 CA2): el menú, los filtros y los botones se ocultan; esta línea solo aparece al imprimir. *@
+<p class="solo-impresion" id="datos-impresion">
+    Pharma Elite S.A.C. · SBI-PE · Impreso el @Formatos.FechaHora(DateTime.Now) por @User.NombreCompleto() (@User.Perfil())
+    · @(actualizadoImpresion is null ? "Aún no hay datos cargados" : $"Datos actualizados al {Formatos.FechaHora(actualizadoImpresion)}")
+</p>
+<section id="indicadores" aria-label="Indicadores">
+    @await Component.InvokeAsync("Indicadores", new { indicadores })
+</section>
+
+<section id="filtros" class="@(hayFiltros ? "bloque" : "oculto")" aria-label="Filtros">
+    @if (hayFiltros)
+    {
+        @await RenderSectionAsync("Filtros")
+    }
+</section>
+
+<div id="contenido">
+    <div class="acciones-reporte" id="acciones-reporte">
+        @if (exportar is not null)
+        {
+            <a class="btn btn-secundario" id="exportar-excel" href="@exportar"><i class="bi bi-file-earmark-spreadsheet"></i>Exportar a Excel</a>
+        }
+        <button class="btn btn-secundario" type="button" id="imprimir" data-imprimir><i class="bi bi-printer"></i>Imprimir o guardar en PDF</button>
+    </div>
+    @RenderBody()
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

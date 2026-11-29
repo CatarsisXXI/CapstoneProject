@@ -1,0 +1,71 @@
+@using SBI.Infraestructura.Conteos
+@model RegistroConteoModelo
+@{
+    var c = Model.Conteo;
+    ViewData["Title"] = $"Conteo del {Formatos.Fecha(c.FechaConteo)}";
+    ViewData["Bajada"] = $"{c.Almacen} · responsable {c.Responsable}. Escribe lo que cuentas en el almacén; puedes guardar el avance y continuar después.";
+    var puedeCerrar = await PermisosVista.TieneAsync(Permisos.ConteosCerrar);
+    var contados = Model.Lineas.Count(l => l.CantidadContada is not null);
+}
+<a class="volver" asp-action="Index"><i class="bi bi-arrow-left"></i>Volver a conteos</a>
+
+<div class="aviso-origen" id="aviso-ciego">
+    <i class="bi bi-eye-slash"></i>
+    Conteo ciego: el stock del sistema no se muestra mientras cuentas, para no influir en el resultado. Si un lote no está en el almacén, registra 0.
+    Las diferencias y la exactitud se ven al cerrar el conteo.
+</div>
+
+<section class="bloque">
+    <form method="post" asp-action="Registrar" asp-route-id="@c.Id" novalidate id="formulario-conteo">
+        <div class="mensaje mensaje-error @(ViewData.ModelState.IsValid ? "oculto" : null)" id="error-general">@(ErrorDe(string.Empty) ?? "Revisa las cantidades marcadas.")</div>
+        <p class="texto-suave" id="avance-conteo">@Formatos.Entero(contados) de @Formatos.Entero(Model.Lineas.Count) lote(s) contados</p>
+        <div class="tabla-envoltura">
+            <table id="tabla-conteo">
+                <thead><tr><th>Producto</th><th>Lote</th><th>Vence</th><th class="derecha">Cantidad contada</th><th>Observación</th></tr></thead>
+                <tbody>
+                    @foreach (var l in Model.Lineas)
+                    {
+                        var campo = ConteoServicio.CampoCantidad(l.IdDetalle);
+                        var campoObs = ConteoServicio.CampoObservacion(l.IdDetalle);
+                        <tr data-lote="@l.NumeroLote" data-producto="@l.CodigoProducto">
+                            <td><div class="prod-nombre">@l.NombreProducto</div><div class="prod-codigo">@l.CodigoProducto</div></td>
+                            <td>@l.NumeroLote</td>
+                            <td class="num">@Formatos.Fecha(l.FechaVencimiento)</td>
+                            <td class="derecha sin-salto">
+                                <input name="@campo" id="cantidad-@l.IdDetalle" type="number" min="0" step="any" inputmode="decimal" class="cantidad-conteo @ClaseError(campo)"
+                                       value="@Valor(campo, l.CantidadContada?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))"
+                                       aria-label="Cantidad contada de @l.NombreProducto, lote @l.NumeroLote" />
+                                <span class="texto-suave">@l.Unidad</span>
+                                <div class="campo-error">@ErrorDe(campo)</div>
+                            </td>
+                            <td>
+                                <input name="@campoObs" maxlength="200" value="@Valor(campoObs, l.Observacion)" class="@ClaseError(campoObs)"
+                                       aria-label="Observación del lote @l.NumeroLote" />
+                                <div class="campo-error">@ErrorDe(campoObs)</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="acciones-pagina mt-bloque">
+            <button class="btn btn-primario" type="submit" name="cerrar" value="false" id="guardar-avance"><i class="bi bi-save"></i>Guardar avance</button>
+            @if (puedeCerrar)
+            {
+                <button class="btn btn-secundario" type="submit" name="cerrar" value="true" id="cerrar-conteo"
+                        data-confirmar="¿Cerrar el conteo? Se guardarán las cantidades y ya no se podrá modificar.">
+                    <i class="bi bi-lock"></i>Guardar y cerrar conteo
+                </button>
+            }
+        </div>
+    </form>
+</section>
+@functions {
+    private string? ErrorDe(string campo) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.Errors.Count > 0 ? string.Join(" ", e.Errors.Select(x => x.ErrorMessage)) : null;
+
+    private string? ClaseError(string campo) => ErrorDe(campo) is null ? null : "input-validation-error";
+
+    private string? Valor(string campo, string? valor) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.AttemptedValue is not null ? e.AttemptedValue : valor;
+}

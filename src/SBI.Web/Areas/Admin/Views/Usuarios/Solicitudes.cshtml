@@ -1,0 +1,48 @@
+@model SolicitudesModelo
+@{
+    ViewData["Title"] = "Solicitudes pendientes";
+    ViewData["Bajada"] = "Aprueba cada solicitud asignándole un perfil, o recházala indicando el motivo.";
+}
+<a class="volver" asp-action="Index"><i class="bi bi-arrow-left"></i>Volver a usuarios</a>
+
+@if (Model.Pendientes.Count == 0)
+{
+    <div class="bloque vacio"><h2>No hay solicitudes pendientes</h2></div>
+}
+<div class="rejilla">
+    @foreach (var u in Model.Pendientes)
+    {
+        <section class="bloque" data-solicitud="@u.Usuario">
+            <h2>@u.NombreCompleto <span class="prod-codigo">(@u.Usuario)</span></h2>
+            <dl class="datos mt-bloque">
+                <div><dt>Correo</dt><dd>@u.Correo</dd></div>
+                <div><dt>Área</dt><dd>@(u.Area ?? "—")</dd></div>
+                <div><dt>Cargo</dt><dd>@(u.Cargo ?? "—")</dd></div>
+                <div><dt>Solicitada el</dt><dd>@Formatos.FechaHora(u.FechaRegistro)</dd></div>
+                <div><dt>Motivo</dt><dd>@(u.MotivoSolicitud ?? "—")</dd></div>
+            </dl>
+            <div class="rejilla rejilla-2-iguales mt-bloque">
+                <form method="post" asp-action="Aprobar" asp-route-id="@u.Id" class="filtros">
+                    <div>
+                        <label for="perfil-@u.Id">Perfil</label>
+                        <select id="perfil-@u.Id" name="perfil" required>
+                            <option value="">Selecciona un perfil</option>
+                            @foreach (var p in Model.Perfiles)
+                            {
+                                <option value="@p">@p</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="filtros-acciones"><button class="btn btn-primario" type="submit"><i class="bi bi-check2"></i>Aprobar</button></div>
+                </form>
+                <form method="post" asp-action="Rechazar" asp-route-id="@u.Id" class="filtros">
+                    <div>
+                        <label for="motivo-@u.Id">Motivo del rechazo</label>
+                        <input id="motivo-@u.Id" name="motivo" type="text" maxlength="300" required />
+                    </div>
+                    <div class="filtros-acciones"><button class="btn btn-secundario" type="submit"><i class="bi bi-x"></i>Rechazar</button></div>
+                </form>
+            </div>
+        </section>
+    }
+</div>

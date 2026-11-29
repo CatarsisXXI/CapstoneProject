@@ -1,0 +1,11 @@
+@model SBI.Web.Controllers.ErrorController.ErrorModelo
+@{
+    Layout = "_LayoutSimple";
+    ViewData["Title"] = Model.Titulo;
+}
+<div class="error-pagina">
+    <div class="error-codigo num">@Model.Codigo</div>
+    <h1>@Model.Titulo</h1>
+    <p class="texto-suave">@Model.Detalle</p>
+    <a class="btn btn-primario" href="~/">Volver a la situación general</a>
+</div>

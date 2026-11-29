@@ -1,0 +1,45 @@
+@using SBI.Dominio.Enumeraciones
+@model (List<FilaVencimiento> Filas, bool VerCostos, string Id, string Vacio)
+@{
+    var verDetalle = await PermisosVista.TieneAsync(Permisos.VerReporte("R01"));
+}
+<div class="tabla-envoltura">
+    <table id="@Model.Id">
+        <thead>
+            <tr>
+                <th>Producto</th><th>Lote</th><th>Vence</th><th class="derecha">Días</th><th class="derecha">Unidades</th>
+                @if (Model.VerCostos)
+                {
+                    <th class="derecha">Valor</th>
+                }
+                <th>Almacenes</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in Model.Filas)
+            {
+                <tr data-lote="@l.NumeroLote" data-producto="@l.Codigo">
+                    <td>
+                        <div class="prod-nombre">@if (verDetalle) { <a asp-action="Producto" asp-route-id="@l.IdProducto">@l.Nombre</a> } else { @l.Nombre }</div>
+                        <div class="prod-codigo">@l.Codigo · @l.Categoria</div>
+                    </td>
+                    <td>@l.NumeroLote</td>
+                    <td class="num">@Formatos.Fecha(l.FechaVencimiento)</td>
+                    <td class="derecha num @(l.Estado == EstadoVencimiento.Vencido ? "venc-vencido" : "venc-por-vencer")">
+                        @(l.DiasRestantes < 0 ? $"hace {Formatos.Entero(-l.DiasRestantes)}" : l.DiasRestantes == 0 ? "hoy" : Formatos.Entero(l.DiasRestantes))
+                    </td>
+                    <td class="derecha num">@Formatos.Cantidad(l.Cantidad)</td>
+                    @if (Model.VerCostos)
+                    {
+                        <td class="derecha num">@Formatos.Soles(l.Valor)</td>
+                    }
+                    <td>@string.Join(", ", l.Almacenes.Take(3))@(l.Almacenes.Count > 3 ? $" y {l.Almacenes.Count - 3} más" : string.Empty)</td>
+                </tr>
+            }
+            @if (Model.Filas.Count == 0)
+            {
+                <tr><td colspan="@(Model.VerCostos ? 7 : 6)" class="vacio">@Model.Vacio</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

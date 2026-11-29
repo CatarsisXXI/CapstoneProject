@@ -1,0 +1,93 @@
+@model DisponibilidadModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Disponibilidad de productos";
+    ViewData["Bajada"] = "Stock disponible para la venta: sin lotes vencidos ni anulados y solo en almacenes que cuentan como disponibles.";
+    var r = Model.Reporte;
+}
+@section Filtros {
+    <form method="get" asp-action="Disponibilidad" class="filtros" aria-label="Buscar producto" role="search">
+        <div class="campo-ancho">
+            <label for="q">Código o nombre del producto</label>
+            <input id="q" name="q" type="search" value="@Model.Q" placeholder="Por ejemplo: paracetamol o 000000006636" autofocus />
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-search"></i>Buscar</button>
+        </div>
+    </form>
+}
+
+<section class="bloque">
+    @if (Model.Q is null)
+    {
+        <p class="vacio" id="sin-busqueda">Escribe el código, el nombre o el principio activo del producto. Puedes escribir solo una parte; no importan las mayúsculas ni las tildes.</p>
+    }
+    else if (r.Coincidencias == 0)
+    {
+        <p class="vacio" id="sin-resultados">No se encontraron productos que coincidan con «@Model.Q». Revisa lo que escribiste o prueba con otra parte del nombre.</p>
+    }
+    else
+    {
+        <div class="resumen-filtro">
+            <span id="resumen-resultados"><strong class="num">@Formatos.Entero(r.Coincidencias)</strong> coincidencia(s) para «@Model.Q»</span>
+            @if (r.Coincidencias > r.Filas.Count)
+            {
+                <span>Se muestran los primeros @Formatos.Entero(r.Filas.Count); afina la búsqueda para ver el resto.</span>
+            }
+        </div>
+        <div class="tabla-envoltura">
+            <table id="tabla-disponibilidad">
+                <thead><tr><th>Producto</th><th class="derecha">Disponible</th><th>Dónde está</th><th>Vence primero</th></tr></thead>
+                <tbody>
+                    @foreach (var p in r.Filas)
+                    {
+                        <tr data-producto="@p.Codigo" class="@(p.Disponible > 0 ? null : "fila-critica")">
+                            <td>
+                                <div class="prod-nombre">@p.Nombre</div>
+                                <div class="prod-codigo">@p.Codigo@(p.Presentacion is null ? string.Empty : ", " + p.Presentacion)</div>
+                            </td>
+                            <td class="derecha num">
+                                @if (p.Disponible > 0)
+                                {
+                                    <strong class="texto-normal">@Formatos.Cantidad(p.Disponible)</strong> <span class="prod-codigo">@p.Unidad</span>
+                                }
+                                else
+                                {
+                                    <span class="estado est-sin-stock">Sin stock disponible</span>
+                                }
+                                @if (p.StockTotal > p.Disponible)
+                                {
+                                    <div class="prod-codigo">@Formatos.Cantidad(p.StockTotal - p.Disponible) no disponibles (vencidos o en cuarentena)</div>
+                                }
+                            </td>
+                            <td>
+                                @foreach (var a in p.PorAlmacen.Take(4))
+                                {
+                                    <div class="almacen-cantidad">@a.Almacen: <span class="num">@Formatos.Cantidad(a.Cantidad)</span></div>
+                                }
+                                @if (p.PorAlmacen.Count > 4)
+                                {
+                                    <div class="prod-codigo">y @(p.PorAlmacen.Count - 4) almacén(es) más con @Formatos.Cantidad(p.PorAlmacen.Skip(4).Sum(a => a.Cantidad))</div>
+                                }
+                                @if (p.PorAlmacen.Count == 0)
+                                {
+                                    <span class="texto-suave">—</span>
+                                }
+                            </td>
+                            <td class="num">
+                                @if (p.VenceProximo is not null)
+                                {
+                                    @Formatos.Fecha(p.VenceProximo)<div class="prod-codigo">Lote @p.LoteProximo</div>
+                                }
+                                else
+                                {
+                                    <span class="texto-suave">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

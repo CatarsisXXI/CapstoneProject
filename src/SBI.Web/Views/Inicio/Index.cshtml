@@ -1,0 +1,108 @@
+@using System.Text.Json
+@model PanelModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Situación general del inventario";
+    ViewData["Bajada"] = "Stock vigente de todos los productos, sumando sus lotes y almacenes.";
+    var r = Model.Resumen;
+    var estados = new (string Nombre, int Cantidad)[]
+    {
+        ("Sin stock", r.SinStock), ("Bajo mínimo", r.BajoMinimo), ("Normal", r.Normal), ("Sobreinventario", r.Sobreinventario)
+    };
+    string Clase(string estado) => estado.ToLowerInvariant().Replace(' ', '-').Replace('í', 'i');
+    string EnlaceEstado(string estado) => Url.Action("Stock", "Reportes", Model.Filtro.Ruta(new { estado }))!;
+    var categorias = Model.Categorias.Take(12).ToList();
+    var meses = Model.Vencimientos.Select(v => new DateTime(v.Anio, v.Mes, 1).ToString("MMM yyyy", Formatos.Cultura)).ToList();
+}
+
+@section Filtros {
+    <partial name="_FiltrosStock" model="@(new FiltrosStockVista(Url.Action("Index", "Inicio")!, Model.Filtro, Model.Opciones, false))" />
+}
+
+@if (r.Productos == 0 && !Model.Filtro.HayFiltros)
+{
+    <div class="bloque vacio">
+        <h2>Todavía no hay información del inventario</h2>
+        <p>Para ver la situación del almacén, sincroniza con latgroup o importa un archivo desde «Cargas de datos».</p>
+        @if (await PermisosVista.TieneAsync(Permisos.CargasEjecutar))
+        {
+            <a class="btn btn-primario" asp-controller="Cargas" asp-action="Index">Ir a cargas de datos</a>
+        }
+    </div>
+}
+else
+{
+    <partial name="_AlertasStock" model="Model.Alertas" />
+
+    <section class="bloque mt-bloque" aria-labelledby="titulo-estados">
+        <h2 id="titulo-estados">Productos por estado del stock</h2>
+        <p class="ayuda">Cada producto se clasifica comparando su stock disponible (sin lotes vencidos ni almacenes de cuarentena o bajas) con su mínimo y su máximo. Haz clic en un estado para ver sus productos.</p>
+
+        @if (r.Productos > 0)
+        {
+            <div class="barra-estado" role="list">
+                @foreach (var (nombre, cantidad) in estados.Where(e => e.Cantidad > 0))
+                {
+                    var porcentaje = cantidad * 100m / r.Productos;
+                    <a role="listitem" class="seg-@Clase(nombre)" href="@EnlaceEstado(nombre)" title="@nombre: @cantidad productos"
+                       data-ancho="@porcentaje.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                        @if (porcentaje >= 6)
+                        {
+                            @($"{Math.Round(porcentaje):0} %")
+                        }
+                    </a>
+                }
+            </div>
+        }
+
+        <div class="leyenda">
+            @foreach (var (nombre, cantidad) in estados)
+            {
+                <a href="@EnlaceEstado(nombre)">
+                    <div class="leyenda-titulo"><span class="punto punto-@Clase(nombre)"></span>@nombre</div>
+                    <div class="leyenda-valor num">@Formatos.Entero(cantidad)<small>productos</small></div>
+                </a>
+            }
+        </div>
+    </section>
+
+    <div class="rejilla rejilla-2-iguales mt-bloque">
+        <section class="bloque">
+            @if (Model.VerCostos)
+            {
+                <h2>Valor del inventario por categoría</h2>
+                <p class="ayuda">En soles, a costo unitario de cada lote. Las 12 categorías de mayor valor.</p>
+                <div class="grafico">
+                    <canvas id="grafico-categorias" role="img" aria-label="Valor del inventario por categoría" data-grafico="barras-h" data-formato="soles"
+                            data-etiquetas="@JsonSerializer.Serialize(categorias.Select(c => c.Categoria))"
+                            data-valores="@JsonSerializer.Serialize(categorias.Select(c => c.Valor))"></canvas>
+                </div>
+            }
+            else
+            {
+                <h2>Unidades disponibles por categoría</h2>
+                <p class="ayuda">Stock disponible de las 12 categorías con más unidades.</p>
+                <div class="grafico">
+                    <canvas id="grafico-categorias" role="img" aria-label="Unidades disponibles por categoría" data-grafico="barras-h" data-formato="cantidad"
+                            data-etiquetas="@JsonSerializer.Serialize(categorias.OrderByDescending(c => c.Unidades).Select(c => c.Categoria))"
+                            data-valores="@JsonSerializer.Serialize(categorias.OrderByDescending(c => c.Unidades).Select(c => c.Unidades))"></canvas>
+                </div>
+            }
+        </section>
+        <section class="bloque">
+            <h2>Lotes por vencer por mes</h2>
+            <p class="ayuda">Lotes con stock que vencen en los próximos 12 meses.</p>
+            <div class="grafico">
+                <canvas id="grafico-vencimientos" role="img" aria-label="Lotes por vencer por mes" data-grafico="barras" data-formato="cantidad"
+                        data-colores="[&quot;#B54708&quot;]"
+                        data-etiquetas="@JsonSerializer.Serialize(meses)"
+                        data-valores="@JsonSerializer.Serialize(Model.Vencimientos.Select(v => v.Lotes))"></canvas>
+            </div>
+        </section>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+    <script src="~/js/graficos.js" asp-append-version="true"></script>
+}

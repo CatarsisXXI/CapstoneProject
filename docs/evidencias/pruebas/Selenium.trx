@@ -1,0 +1,230 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="475f109d-0d47-4b21-9d6a-0446e204056a" name="CAPSTONE PROJECT@DESKTOP-F1JOSS0 2026-11-28 20:10:02" runUser="DESKTOP-F1JOSS0\CAPSTONE PROJECT" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-28T20:10:02.4039163-05:00" queuing="2026-11-28T20:10:02.4039168-05:00" start="2026-11-28T20:09:41.5195829-05:00" finish="2026-11-28T20:10:27.9294760-05:00" />
+  <TestSettings name="default" id="95e5dbf3-4909-4b5b-9e6f-2af54976c5bb">
+    <Deployment runDeploymentRoot="CAPSTONE_PROJECT_DESKTOP-F1JOSS0_2026-11-28_20_10_02" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="2c1ab299-b8d3-4046-8c95-754a5632d5ba" testId="e07d1e34-4534-74bc-1335-7dd6a47664d5" testName="SBI.Pruebas.Selenium.SeleniumPruebas.HU07_CA1_EnElNavegadorElBuscadorDeLaBarraSuperiorEncuentraElProductoAunqueSeEscribaSinTildes" computerName="DESKTOP-F1JOSS0" duration="00:00:05.1016111" startTime="2026-11-28T20:10:22.5321891-05:00" endTime="2026-11-28T20:10:27.5586919-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2c1ab299-b8d3-4046-8c95-754a5632d5ba">
+      <Output>
+        <StdOut>[Selenium] Microsoft Edge sin ventana (headless). Para verlo, en la misma ventana de PowerShell: $env:SBI_SELENIUM_VISIBLE = "1"&#xD;
+[Selenium] Aplicación en http://127.0.0.1:52532/&#xD;
+[Selenium] Abre /Cuenta/IniciarSesion&#xD;
+[Selenium] Escribe «p.ventas» en #Usuario&#xD;
+[Selenium] Escribe la contraseña en #Clave&#xD;
+[Selenium] Pulsa «Ingresar»&#xD;
+[Selenium] Escribe «Colageno SEL-ED8B74BC7A28» en #buscador-superior-q&#xD;
+[Selenium] Pulsa Enter</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d6a59220-bbe3-445d-b309-d80646f212d9" testId="f3537b16-1739-643f-b61d-f3e063504bed" testName="SBI.Pruebas.Selenium.SeleniumPruebas.HU17_CA2_EnElNavegadorUnCodigoRepetidoMuestraElErrorJuntoAlCampoYNoGuarda" computerName="DESKTOP-F1JOSS0" duration="00:00:07.0437322" startTime="2026-11-28T20:10:02.3862484-05:00" endTime="2026-11-28T20:10:09.6295356-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d6a59220-bbe3-445d-b309-d80646f212d9">
+      <Output>
+        <StdOut>[Selenium] Microsoft Edge sin ventana (headless). Para verlo, en la misma ventana de PowerShell: $env:SBI_SELENIUM_VISIBLE = "1"&#xD;
+[Selenium] Aplicación en http://127.0.0.1:49193/&#xD;
+[Selenium] Abre /Cuenta/IniciarSesion&#xD;
+[Selenium] Escribe «p.almacen» en #Usuario&#xD;
+[Selenium] Escribe la contraseña en #Clave&#xD;
+[Selenium] Pulsa «Ingresar»&#xD;
+[Selenium] Abre /Productos/Crear&#xD;
+[Selenium] Escribe «P-0c70b2d8f46f4234a1» en #Codigo&#xD;
+[Selenium] Escribe «Producto con código repetido» en #Nombre&#xD;
+[Selenium] Elige «CAT-3add1c73b335442e» en #IdCategoria&#xD;
+[Selenium] Elige «U-b97bfe22 · Unidad de prueba» en #IdUnidadMedida&#xD;
+[Selenium] Escribe «5» en #StockMinimo&#xD;
+[Selenium] Pulsa «Guardar»</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="033a54fb-f716-4ae5-9ec6-deee74b7aaba" testId="11e85d35-f742-f94c-5cc4-49899ddbf37a" testName="SBI.Pruebas.Selenium.SeleniumPruebas.HU20_CA2_EnElNavegadorUnPerfilSinPermisoQueEscribeLaDireccionVeAccesoDenegado" computerName="DESKTOP-F1JOSS0" duration="00:00:04.3008445" startTime="2026-11-28T20:09:52.7212963-05:00" endTime="2026-11-28T20:10:02.3501332-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="033a54fb-f716-4ae5-9ec6-deee74b7aaba">
+      <Output>
+        <StdOut>[Selenium] Microsoft Edge sin ventana (headless). Para verlo, en la misma ventana de PowerShell: $env:SBI_SELENIUM_VISIBLE = "1"&#xD;
+[Selenium] Aplicación en http://127.0.0.1:52129/&#xD;
+[Selenium] Abre /Cuenta/IniciarSesion&#xD;
+[Selenium] Escribe «p.consulta» en #Usuario&#xD;
+[Selenium] Escribe la contraseña en #Clave&#xD;
+[Selenium] Pulsa «Ingresar»&#xD;
+[Selenium] Abre /Reportes/Vencimientos</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6a1ac2dd-232f-4648-b1e1-6ba4a1b1d0b9" testId="278f4811-26dc-146e-32a0-920b61d5e7bd" testName="SBI.Pruebas.Selenium.SeleniumPruebas.HU16_CA1_EnElNavegadorLaSolicitudDeAccesoQuedaPendienteYNoPuedeIngresar" computerName="DESKTOP-F1JOSS0" duration="00:00:12.3238901" startTime="2026-11-28T20:10:09.6358299-05:00" endTime="2026-11-28T20:10:19.4084080-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6a1ac2dd-232f-4648-b1e1-6ba4a1b1d0b9">
+      <Output>
+        <StdOut>[Selenium] Microsoft Edge sin ventana (headless). Para verlo, en la misma ventana de PowerShell: $env:SBI_SELENIUM_VISIBLE = "1"&#xD;
+[Selenium] Aplicación en http://127.0.0.1:49257/&#xD;
+[Selenium] Abre /Cuenta/IniciarSesion&#xD;
+[Selenium] Pulsa «Solicitar acceso»&#xD;
+[Selenium] Escribe «sel-6861370087ac» en #Usuario&#xD;
+[Selenium] Escribe «Ana Torres (Selenium)» en #NombreCompleto&#xD;
+[Selenium] Escribe «sel-6861370087ac@ejemplo.com» en #Correo&#xD;
+[Selenium] Escribe «Almacén» en #Area&#xD;
+[Selenium] Escribe «Asistente de almacén» en #Cargo&#xD;
+[Selenium] Escribe «Consultar el stock» en #Motivo&#xD;
+[Selenium] Escribe «Selenium-2026!» en #Clave&#xD;
+[Selenium] Escribe «Selenium-2026!» en #Confirmacion&#xD;
+[Selenium] Pulsa «Enviar solicitud»&#xD;
+[Selenium] Abre /Cuenta/IniciarSesion&#xD;
+[Selenium] Escribe «sel-6861370087ac» en #Usuario&#xD;
+[Selenium] Escribe la contraseña en #Clave&#xD;
+[Selenium] Pulsa «Ingresar»</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8b04948c-fa79-483d-82f9-ae2abca30bb6" testId="69e9e10c-184b-472f-1be5-07166ca6953b" testName="SBI.Pruebas.Selenium.SeleniumPruebas.RNF11_EnElNavegadorLosIndicadoresDelPanelSeDibujanEncimaDelContenido" computerName="DESKTOP-F1JOSS0" duration="00:00:02.6251210" startTime="2026-11-28T20:10:19.4101461-05:00" endTime="2026-11-28T20:10:22.5294758-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8b04948c-fa79-483d-82f9-ae2abca30bb6">
+      <Output>
+        <StdOut>[Selenium] Microsoft Edge sin ventana (headless). Para verlo, en la misma ventana de PowerShell: $env:SBI_SELENIUM_VISIBLE = "1"&#xD;
+[Selenium] Aplicación en http://127.0.0.1:57242/&#xD;
+[Selenium] Abre /Cuenta/IniciarSesion&#xD;
+[Selenium] Escribe «p.almacen» en #Usuario&#xD;
+[Selenium] Escribe la contraseña en #Clave&#xD;
+[Selenium] Pulsa «Ingresar»</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SBI.Pruebas.Selenium.SeleniumPruebas.HU16_CA1_EnElNavegadorLaSolicitudDeAccesoQuedaPendienteYNoPuedeIngresar" storage="c:\users\capstone project\desktop\sbi-pharma-elite\tests\sbi.pruebas\bin\release\net10.0\sbi.pruebas.dll" id="278f4811-26dc-146e-32a0-920b61d5e7bd">
+      <Execution id="6a1ac2dd-232f-4648-b1e1-6ba4a1b1d0b9" />
+      <TestMethod codeBase="C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\tests\SBI.Pruebas\bin\Release\net10.0\SBI.Pruebas.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SBI.Pruebas.Selenium.SeleniumPruebas" name="HU16_CA1_EnElNavegadorLaSolicitudDeAccesoQuedaPendienteYNoPuedeIngresar" />
+    </UnitTest>
+    <UnitTest name="SBI.Pruebas.Selenium.SeleniumPruebas.HU17_CA2_EnElNavegadorUnCodigoRepetidoMuestraElErrorJuntoAlCampoYNoGuarda" storage="c:\users\capstone project\desktop\sbi-pharma-elite\tests\sbi.pruebas\bin\release\net10.0\sbi.pruebas.dll" id="f3537b16-1739-643f-b61d-f3e063504bed">
+      <Execution id="d6a59220-bbe3-445d-b309-d80646f212d9" />
+      <TestMethod codeBase="C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\tests\SBI.Pruebas\bin\Release\net10.0\SBI.Pruebas.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SBI.Pruebas.Selenium.SeleniumPruebas" name="HU17_CA2_EnElNavegadorUnCodigoRepetidoMuestraElErrorJuntoAlCampoYNoGuarda" />
+    </UnitTest>
+    <UnitTest name="SBI.Pruebas.Selenium.SeleniumPruebas.HU07_CA1_EnElNavegadorElBuscadorDeLaBarraSuperiorEncuentraElProductoAunqueSeEscribaSinTildes" storage="c:\users\capstone project\desktop\sbi-pharma-elite\tests\sbi.pruebas\bin\release\net10.0\sbi.pruebas.dll" id="e07d1e34-4534-74bc-1335-7dd6a47664d5">
+      <Execution id="2c1ab299-b8d3-4046-8c95-754a5632d5ba" />
+      <TestMethod codeBase="C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\tests\SBI.Pruebas\bin\Release\net10.0\SBI.Pruebas.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SBI.Pruebas.Selenium.SeleniumPruebas" name="HU07_CA1_EnElNavegadorElBuscadorDeLaBarraSuperiorEncuentraElProductoAunqueSeEscribaSinTildes" />
+    </UnitTest>
+    <UnitTest name="SBI.Pruebas.Selenium.SeleniumPruebas.RNF11_EnElNavegadorLosIndicadoresDelPanelSeDibujanEncimaDelContenido" storage="c:\users\capstone project\desktop\sbi-pharma-elite\tests\sbi.pruebas\bin\release\net10.0\sbi.pruebas.dll" id="69e9e10c-184b-472f-1be5-07166ca6953b">
+      <Execution id="8b04948c-fa79-483d-82f9-ae2abca30bb6" />
+      <TestMethod codeBase="C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\tests\SBI.Pruebas\bin\Release\net10.0\SBI.Pruebas.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SBI.Pruebas.Selenium.SeleniumPruebas" name="RNF11_EnElNavegadorLosIndicadoresDelPanelSeDibujanEncimaDelContenido" />
+    </UnitTest>
+    <UnitTest name="SBI.Pruebas.Selenium.SeleniumPruebas.HU20_CA2_EnElNavegadorUnPerfilSinPermisoQueEscribeLaDireccionVeAccesoDenegado" storage="c:\users\capstone project\desktop\sbi-pharma-elite\tests\sbi.pruebas\bin\release\net10.0\sbi.pruebas.dll" id="11e85d35-f742-f94c-5cc4-49899ddbf37a">
+      <Execution id="033a54fb-f716-4ae5-9ec6-deee74b7aaba" />
+      <TestMethod codeBase="C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\tests\SBI.Pruebas\bin\Release\net10.0\SBI.Pruebas.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SBI.Pruebas.Selenium.SeleniumPruebas" name="HU20_CA2_EnElNavegadorUnPerfilSinPermisoQueEscribeLaDireccionVeAccesoDenegado" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="e07d1e34-4534-74bc-1335-7dd6a47664d5" executionId="2c1ab299-b8d3-4046-8c95-754a5632d5ba" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f3537b16-1739-643f-b61d-f3e063504bed" executionId="d6a59220-bbe3-445d-b309-d80646f212d9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="11e85d35-f742-f94c-5cc4-49899ddbf37a" executionId="033a54fb-f716-4ae5-9ec6-deee74b7aaba" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="278f4811-26dc-146e-32a0-920b61d5e7bd" executionId="6a1ac2dd-232f-4648-b1e1-6ba4a1b1d0b9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="69e9e10c-184b-472f-1be5-07166ca6953b" executionId="8b04948c-fa79-483d-82f9-ae2abca30bb6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Resultados sin formato de lista" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Todos los resultados cargados" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="5" executed="5" passed="5" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v4.0.1+0f7d528729 (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.30]   Discovering: SBI.Pruebas&#xD;
+[xUnit.net 00:00:00.69]   Discovered:  SBI.Pruebas&#xD;
+[xUnit.net 00:00:00.77]   Starting:    SBI.Pruebas&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20411]&#xD;
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20405]&#xD;
+      No migrations were applied. The database is already up to date.&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Administrador&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Jefe de Almac�n&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Responsable de Compras&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Responsable de Ventas&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Gerente de Operaciones&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Consulta&#xD;
+warn: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Se cre� o reactiv� el usuario �admin� con la clave de Semilla:ClaveAdministrador; deber� cambiarla al primer ingreso.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\src\SBI.Web&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20411]&#xD;
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20405]&#xD;
+      No migrations were applied. The database is already up to date.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://127.0.0.1:52129&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\src\SBI.Web&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20411]&#xD;
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20405]&#xD;
+      No migrations were applied. The database is already up to date.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://127.0.0.1:49193&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\src\SBI.Web&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20411]&#xD;
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20405]&#xD;
+      No migrations were applied. The database is already up to date.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://127.0.0.1:49257&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\src\SBI.Web&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20411]&#xD;
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20405]&#xD;
+      No migrations were applied. The database is already up to date.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://127.0.0.1:57242&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\src\SBI.Web&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20411]&#xD;
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20405]&#xD;
+      No migrations were applied. The database is already up to date.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://127.0.0.1:52532&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\src\SBI.Web&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:01:01.33]   Finished:    SBI.Pruebas&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

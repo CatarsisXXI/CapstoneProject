@@ -1,0 +1,87 @@
+@using SBI.Dominio.Enumeraciones
+@model CargasReporteModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Historial de cargas";
+    ViewData["Bajada"] = "Sincronizaciones con latgroup e importaciones de archivos, con sus rechazos.";
+    var f = Model.Filtro;
+    var hayFiltros = f.Desde is not null || f.Hasta is not null || !string.IsNullOrEmpty(f.Tipo) || !string.IsNullOrEmpty(f.Estado);
+    object Ruta(int pagina) => new { desde = f.Desde?.ToString("yyyy-MM-dd"), hasta = f.Hasta?.ToString("yyyy-MM-dd"), tipo = f.Tipo, estado = f.Estado, pagina };
+}
+
+@section Filtros {
+    <form method="get" asp-action="Cargas" class="filtros" aria-label="Filtros">
+        <div>
+            <label for="desde">Desde</label>
+            <input id="desde" name="desde" type="date" value="@f.Desde?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label for="hasta">Hasta</label>
+            <input id="hasta" name="hasta" type="date" value="@f.Hasta?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo">
+                <option value="">Todos</option>
+                @foreach (var t in Enum.GetValues<TipoCarga>())
+                {
+                    <option value="@t" selected="@(f.Tipo == t.ToString())">@CodigoBd.Texto(t)</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                @foreach (var e in Enum.GetValues<EstadoCarga>())
+                {
+                    <option value="@e" selected="@(f.Estado == e.ToString())">@CodigoBd.Texto(e)</option>
+                }
+            </select>
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+            @if (hayFiltros)
+            {
+                <a class="btn btn-secundario" asp-action="Cargas" id="limpiar-filtros">Limpiar filtros</a>
+            }
+        </div>
+    </form>
+}
+
+<section class="bloque">
+    <div class="resumen-filtro"><span><strong class="num">@Formatos.Entero(Model.Pagina.Total)</strong> carga(s)</span></div>
+    <div class="tabla-envoltura">
+        <table id="tabla-cargas">
+            <thead>
+                <tr>
+                    <th>Carga</th><th>Fecha y hora</th><th>Tipo</th><th>Origen</th><th>Usuario</th>
+                    <th class="derecha">Leídas</th><th class="derecha">Rechazadas</th><th class="derecha">Insertadas</th><th class="derecha">Actualizadas</th><th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in Model.Pagina.Filas)
+                {
+                    var c = fila.Carga;
+                    <tr>
+                        <td><a asp-action="Carga" asp-route-id="@c.Id">@c.Id</a></td>
+                        <td class="num">@Formatos.FechaHora(c.FechaInicio)</td>
+                        <td>@CodigoBd.Texto(c.Tipo)</td>
+                        <td>@c.Origen</td>
+                        <td>@fila.Usuario</td>
+                        <td class="derecha num">@Formatos.Entero(c.FilasLeidas)</td>
+                        <td class="derecha num">@Formatos.Entero(c.FilasRechazadas)</td>
+                        <td class="derecha num">@Formatos.Entero(c.FilasInsertadas)</td>
+                        <td class="derecha num">@Formatos.Entero(c.FilasActualizadas)</td>
+                        <td><span class="estado @Formatos.ClaseEstado(CodigoBd.Codigo(c.Estado))">@CodigoBd.Texto(c.Estado)</span></td>
+                    </tr>
+                }
+                @if (Model.Pagina.Filas.Count == 0)
+                {
+                    <tr><td colspan="10" class="vacio">No hay cargas con los filtros elegidos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="@(new PaginacionModelo(Model.Pagina.Pagina, Model.Pagina.Paginas, n => Url.Action("Cargas", Ruta(n))))" />
+</section>

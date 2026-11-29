@@ -1,0 +1,28 @@
+@model IReadOnlyList<MovimientoFila>
+<div class="tabla-envoltura">
+    <table class="tabla-movimientos">
+        <thead>
+            <tr><th>Fecha</th><th>Lote</th><th>Almacén</th><th>Tipo</th><th class="num">Cantidad</th><th class="num">Stock anterior</th><th class="num">Stock nuevo</th><th>Motivo o documento</th><th>Origen</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr data-tipo="@CodigoBd.Codigo(m.Tipo)">
+                    <td class="num">@Formatos.FechaHora(m.FechaHora)</td>
+                    <td>@m.NumeroLote</td>
+                    <td>@m.Almacen</td>
+                    <td>@CodigoBd.Texto(m.Tipo)</td>
+                    <td class="num">@Formatos.Cantidad(m.Cantidad)</td>
+                    <td class="num">@(m.StockAnterior is { } antes ? Formatos.Cantidad(antes) : "—")</td>
+                    <td class="num">@(m.StockNuevo is { } nuevo ? Formatos.Cantidad(nuevo) : "—")</td>
+                    <td>@(m.Motivo ?? m.Documento ?? "—")</td>
+                    <td>@CodigoBd.Texto(m.Origen)</td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="9" class="vacio">Sin movimientos registrados.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

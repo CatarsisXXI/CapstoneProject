@@ -1,0 +1,40 @@
+@model CambiarClaveModelo
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+    var obligatorio = User.HasClaim(FabricaClaimsUsuario.DebeCambiarClave, "1");
+    ViewData["Bajada"] = obligatorio
+        ? "Por seguridad, cambia la contraseña temporal antes de continuar."
+        : "Elige una contraseña que no uses en otros sistemas.";
+}
+<div class="rejilla rejilla-2">
+    <section class="bloque">
+        <form method="post" asp-action="CambiarClave" novalidate>
+            <div asp-validation-summary="ModelOnly" class="mensaje mensaje-error"></div>
+            <div class="campo">
+                <label asp-for="ClaveActual"></label>
+                <input asp-for="ClaveActual" autocomplete="current-password" />
+                <span asp-validation-for="ClaveActual" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="ClaveNueva"></label>
+                <input asp-for="ClaveNueva" autocomplete="new-password" />
+                <span asp-validation-for="ClaveNueva" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Confirmacion"></label>
+                <input asp-for="Confirmacion" autocomplete="new-password" />
+                <span asp-validation-for="Confirmacion" class="campo-error"></span>
+            </div>
+            <button class="btn btn-primario" type="submit"><i class="bi bi-shield-lock"></i>Guardar contraseña</button>
+        </form>
+    </section>
+    <section class="bloque">
+        <h2>Requisitos de la contraseña</h2>
+        <ul class="pasos">
+            <li>Al menos 10 caracteres.</li>
+            <li>Una letra mayúscula y una minúscula.</li>
+            <li>Al menos un número.</li>
+            <li>Al menos un símbolo, por ejemplo ! * - _ .</li>
+        </ul>
+    </section>
+</div>

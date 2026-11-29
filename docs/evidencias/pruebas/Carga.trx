@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="eaeb32c3-d6fc-4777-a981-479f76363afa" name="CAPSTONE PROJECT@DESKTOP-F1JOSS0 2026-11-28 20:11:22" runUser="DESKTOP-F1JOSS0\CAPSTONE PROJECT" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-28T20:11:22.9216419-05:00" queuing="2026-11-28T20:11:22.9216426-05:00" start="2026-11-28T20:10:57.4455793-05:00" finish="2026-11-28T20:11:23.1205717-05:00" />
+  <TestSettings name="default" id="e10da65f-6e0f-46f9-960c-87fdcd7acd61">
+    <Deployment runDeploymentRoot="CAPSTONE_PROJECT_DESKTOP-F1JOSS0_2026-11-28_20_11_22" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="e4f421f8-a645-4942-8e36-22bab34e3708" testId="2764c7a9-f070-4f40-0f61-96e09e29666e" testName="SBI.Pruebas.Rendimiento.CargaPruebas.DiezUsuariosConcurrentesConsultanElPanelYLosReportesYCadaRespuestaTardaMenosDe10Segundos" computerName="DESKTOP-F1JOSS0" duration="00:00:09.6312613" startTime="2026-11-28T20:11:08.2140415-05:00" endTime="2026-11-28T20:11:22.3647246-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e4f421f8-a645-4942-8e36-22bab34e3708">
+      <Output>
+        <StdOut>Prueba de carga · 10 usuarios concurrentes × 20 solicitudes = 200 solicitudes&#xD;
+Inventario: 150 productos, 300 lotes, 600 registros de stock, 10 almacenes&#xD;
+Duración total: 2988 ms · rendimiento: 66.9 solicitudes/s · errores: 0&#xD;
+Tiempo por solicitud: promedio 142 ms · mediana 125 ms · p95 255 ms · máximo 354 ms&#xD;
+&#xD;
+| Pantalla | Solicitudes | Promedio (ms) | p95 (ms) | Máximo (ms) |&#xD;
+|---|---|---|---|---|&#xD;
+| / | 33 | 223 | 313 | 354 |&#xD;
+| /Reportes/Stock | 34 | 166 | 244 | 277 |&#xD;
+| /Reportes/Stock?estado=Sin%20stock&amp;orden=valor&amp;desc=true | 34 | 170 | 255 | 274 |&#xD;
+| /Reportes/BajoMinimo | 34 | 99 | 207 | 220 |&#xD;
+| /Reportes/Vencimientos | 33 | 95 | 132 | 133 |&#xD;
+| /Reportes/Disponibilidad?q=carga%201 | 32 | 96 | 154 | 197 |</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SBI.Pruebas.Rendimiento.CargaPruebas.DiezUsuariosConcurrentesConsultanElPanelYLosReportesYCadaRespuestaTardaMenosDe10Segundos" storage="c:\users\capstone project\desktop\sbi-pharma-elite\tests\sbi.pruebas\bin\release\net10.0\sbi.pruebas.dll" id="2764c7a9-f070-4f40-0f61-96e09e29666e">
+      <Execution id="e4f421f8-a645-4942-8e36-22bab34e3708" />
+      <TestMethod codeBase="C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\tests\SBI.Pruebas\bin\Release\net10.0\SBI.Pruebas.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SBI.Pruebas.Rendimiento.CargaPruebas" name="DiezUsuariosConcurrentesConsultanElPanelYLosReportesYCadaRespuestaTardaMenosDe10Segundos" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="2764c7a9-f070-4f40-0f61-96e09e29666e" executionId="e4f421f8-a645-4942-8e36-22bab34e3708" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Resultados sin formato de lista" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Todos los resultados cargados" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v4.0.1+0f7d528729 (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.23]   Discovering: SBI.Pruebas&#xD;
+[xUnit.net 00:00:00.56]   Discovered:  SBI.Pruebas&#xD;
+[xUnit.net 00:00:00.63]   Starting:    SBI.Pruebas&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20411]&#xD;
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.&#xD;
+info: Microsoft.EntityFrameworkCore.Migrations[20405]&#xD;
+      No migrations were applied. The database is already up to date.&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Administrador&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Jefe de Almac�n&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Responsable de Compras&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Responsable de Ventas&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Gerente de Operaciones&#xD;
+info: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Perfil creado: Consulta&#xD;
+warn: SBI.Infraestructura.Datos.InicializadorDatos[0]&#xD;
+      Se cre� o reactiv� el usuario �admin� con la clave de Semilla:ClaveAdministrador; deber� cambiarla al primer ingreso.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\CAPSTONE PROJECT\Desktop\sbi-pharma-elite\src\SBI.Web&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:23.12]   Finished:    SBI.Pruebas&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

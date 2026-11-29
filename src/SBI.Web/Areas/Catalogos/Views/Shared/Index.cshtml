@@ -1,0 +1,124 @@
+@model CatalogoListaModelo
+@{
+    var tipo = Model.Tipo;
+    ViewData["Title"] = CatalogoServicio.Titulo(tipo);
+    ViewData["Bajada"] = "Catálogos de clasificación de productos. Un elemento en uso no se borra: se desactiva y deja de ofrecerse en los formularios nuevos.";
+    var puedeCrear = await PermisosVista.TieneAsync(Permisos.CatalogosCrear);
+    var puedeEditar = await PermisosVista.TieneAsync(Permisos.CatalogosEditar);
+    var puedeEliminar = await PermisosVista.TieneAsync(Permisos.CatalogosEliminar);
+    var conCodigo = tipo is TipoCatalogo.Unidades or TipoCatalogo.Almacenes;
+    var columnas = 4 + (conCodigo ? 1 : 0) + (tipo is TipoCatalogo.Categorias or TipoCatalogo.Proveedores or TipoCatalogo.Almacenes ? 1 : 0);
+}
+<partial name="_Pestanas" model="tipo" />
+
+<div class="acciones-pagina mt-bloque">
+    @if (puedeCrear)
+    {
+        <a class="btn btn-primario" asp-action="Crear" id="nuevo-elemento"><i class="bi bi-plus-lg"></i>Registrar @CatalogoServicio.Singular(tipo)</a>
+    }
+</div>
+
+<section class="bloque mt-bloque">
+    <form method="get" asp-action="Index" class="filtros">
+        <div class="campo-ancho">
+            <label for="q">Buscar</label>
+            <input id="q" name="q" type="search" value="@Model.Q" placeholder="@(tipo == TipoCatalogo.Proveedores ? "Razón social o RUC" : "Nombre o código")" />
+        </div>
+        <div>
+            <label for="inactivos">Mostrar</label>
+            <select id="inactivos" name="inactivos" data-autoenvio>
+                <option value="true" selected="@Model.IncluirInactivos">Activos e inactivos</option>
+                <option value="false" selected="@(!Model.IncluirInactivos)">Solo activos</option>
+            </select>
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-search"></i>Buscar</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Q))
+            {
+                <a class="btn btn-secundario" asp-action="Index">Limpiar</a>
+            }
+        </div>
+    </form>
+</section>
+
+<section class="bloque mt-bloque">
+    <div class="tabla-envoltura">
+        <table id="tabla-catalogo">
+            <thead>
+                <tr>
+                    @if (conCodigo)
+                    {
+                        <th>Código</th>
+                    }
+                    <th>@(tipo == TipoCatalogo.Proveedores ? "Razón social" : "Nombre")</th>
+                    @switch (tipo)
+                    {
+                        case TipoCatalogo.Categorias: <th>Descripción</th> break;
+                        case TipoCatalogo.Proveedores: <th>RUC</th> break;
+                        case TipoCatalogo.Almacenes: <th>Tipo</th> break;
+                    }
+                    <th class="num">En uso</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Elementos)
+                {
+                    <tr data-id="@e.Id">
+                        @if (conCodigo)
+                        {
+                            <td>@e.Codigo</td>
+                        }
+                        <td>
+                            <div class="prod-nombre">@e.Nombre</div>
+                            @if (e.Origen == OrigenDato.Latgroup)
+                            {
+                                <span class="etiqueta" title="Proviene de latgroup">latgroup</span>
+                            }
+                        </td>
+                        @switch (tipo)
+                        {
+                            case TipoCatalogo.Categorias: <td>@(e.Descripcion ?? "—")</td> break;
+                            case TipoCatalogo.Proveedores: <td class="num">@(e.Ruc ?? "—")</td> break;
+                            case TipoCatalogo.Almacenes:
+                                <td>
+                                    @CodigoBd.Texto(e.TipoAlmacen!.Value)
+                                    @if (!e.CuentaDisponible)
+                                    {
+                                        <div class="prod-codigo">No cuenta como disponible</div>
+                                    }
+                                </td>
+                                break;
+                        }
+                        <td class="num">@Formatos.Entero(e.Usos)</td>
+                        <td><span class="estado @(e.Activo ? "est-normal" : "est-inactivo")">@(e.Activo ? "Activo" : "Inactivo")</span></td>
+                        <td class="acciones-fila">
+                            @if (puedeEditar)
+                            {
+                                <a asp-action="Editar" asp-route-id="@e.Id">Editar</a>
+                                @if (!e.Activo)
+                                {
+                                    <form method="post" asp-action="Reactivar" asp-route-id="@e.Id">
+                                        <button type="submit" class="enlace-boton neutro">Reactivar</button>
+                                    </form>
+                                }
+                            }
+                            @if (puedeEliminar && (e.Activo || e.Usos == 0))
+                            {
+                                <form method="post" asp-action="Eliminar" asp-route-id="@e.Id"
+                                      data-confirmar="@(e.Usos > 0 ? $"«{e.Nombre}» está en uso en {e.Usos} registro(s): se desactivará en lugar de eliminarse. ¿Continuar?" : $"¿Eliminar «{e.Nombre}»?")">
+                                    <button type="submit" class="enlace-boton">@(e.Usos > 0 ? "Desactivar" : "Eliminar")</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Elementos.Count == 0)
+                {
+                    <tr><td colspan="@columnas" class="vacio">No hay elementos con la búsqueda indicada.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

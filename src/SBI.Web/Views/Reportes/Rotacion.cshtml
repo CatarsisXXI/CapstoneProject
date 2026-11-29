@@ -1,0 +1,55 @@
+@model AnalisisModelo<FilaAnalisis>
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Rotación de inventario";
+    ViewData["Bajada"] = "Cuánto se vendió de cada producto en el periodo y para cuántos días alcanza su stock disponible a ese ritmo.";
+    var f = Model.Filtro;
+    var u = Model.Umbrales;
+    var verDetalle = await PermisosVista.TieneAsync(Permisos.VerReporte("R01"));
+}
+@section Filtros {
+    <partial name="_FiltrosAnalisis" model="Model.Filtros" />
+}
+
+<section class="bloque">
+    <div class="resumen-filtro">
+        <span id="resumen-resultados"><strong class="num">@Formatos.Entero(Model.Total)</strong> producto(s)@(f.HayFiltros ? " con los filtros aplicados" : string.Empty)</span>
+        <span>Ordenado de la rotación <strong>alta</strong> a la <strong>baja</strong></span>
+    </div>
+    <p class="ayuda">
+        Días de inventario = stock disponible ÷ consumo promedio diario. Alta: hasta @u.DiasAlta días; media: de @(u.DiasAlta + 1) a @u.DiasBaja;
+        baja: más de @u.DiasBaja; sin movimiento: sin ventas en el periodo. Rotación = consumo del periodo ÷ stock disponible (veces).
+    </p>
+    <div class="tabla-envoltura">
+        <table id="tabla-rotacion">
+            <thead>
+                <tr>
+                    <th>Producto</th><th class="derecha">Disponible</th><th class="derecha">Consumo del periodo</th><th class="derecha">Consumo diario</th>
+                    <th class="derecha">Días de inventario</th><th class="derecha">Rotación</th><th>Clase</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Filas)
+                {
+                    <tr data-producto="@p.Codigo" data-clase="@CodigoBd.Codigo(p.Clase)">
+                        <td>
+                            <div class="prod-nombre">@if (verDetalle) { <a asp-action="Producto" asp-route-id="@p.IdProducto">@p.Nombre</a> } else { @p.Nombre }</div>
+                            <div class="prod-codigo">@p.Codigo · @p.Categoria</div>
+                        </td>
+                        <td class="derecha num">@Formatos.Cantidad(p.Disponible)<div class="prod-codigo">@p.Unidad</div></td>
+                        <td class="derecha num">@Formatos.Cantidad(p.Consumo)</td>
+                        <td class="derecha num">@Formatos.Cantidad(Math.Round(p.ConsumoDiario, 2))</td>
+                        <td class="derecha num">@(p.DiasInventario is { } d ? Formatos.Cantidad(Math.Round(d, 0)) : "—")</td>
+                        <td class="derecha num">@(p.Indice is { } i ? Formatos.Cantidad(Math.Round(i, 2)) + " veces" : "—")</td>
+                        <td><span class="estado est-rot-@CodigoBd.Codigo(p.Clase).ToLowerInvariant()">@CodigoBd.Texto(p.Clase)</span></td>
+                    </tr>
+                }
+                @if (Model.Total == 0)
+                {
+                    <tr><td colspan="7" class="vacio" id="sin-resultados">No hay productos con los filtros aplicados.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="@(new PaginacionModelo(Model.Pagina, Model.Paginas, n => Url.Action("Rotacion", f.Ruta(new { pagina = n }))))" />
+</section>

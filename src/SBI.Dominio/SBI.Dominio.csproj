@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Entidades, enumeraciones y reglas puras. Sin dependencias externas. -->
+  <PropertyGroup>
+    <RootNamespace>SBI.Dominio</RootNamespace>
+  </PropertyGroup>
+
+</Project>

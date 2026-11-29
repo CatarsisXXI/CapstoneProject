@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SBI.Dominio/SBI.Dominio.csproj" />
+    <Project Path="src/SBI.Infraestructura/SBI.Infraestructura.csproj" />
+    <Project Path="src/SBI.Migracion/SBI.Migracion.csproj" />
+    <Project Path="src/SBI.Web/SBI.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SBI.Pruebas/SBI.Pruebas.csproj" />
+  </Folder>
+</Solution>

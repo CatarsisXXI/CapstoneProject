@@ -1,0 +1,102 @@
+@model ConteosModelo
+@{
+    ViewData["Title"] = "Conteo físico";
+    ViewData["Bajada"] = "Conteo ciego por almacén: al abrirlo se fija el stock del sistema, que no se muestra mientras se cuenta. El conteo no modifica el stock.";
+    var puedeRegistrar = await PermisosVista.TieneAsync(Permisos.ConteosRegistrar);
+    var verResultado = await PermisosVista.TieneAsync(Permisos.VerReporte("R05"));
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+}
+@if (puedeRegistrar)
+{
+    <section class="bloque" aria-labelledby="titulo-abrir">
+        <h2 id="titulo-abrir">Abrir un conteo</h2>
+        <p class="ayuda">Se cuentan los lotes activos con stock en el almacén elegido. Puedes registrar un conteo de una fecha anterior: los conteos previos se conservan.</p>
+        <form method="post" asp-action="Abrir" class="filtros" id="abrir-conteo">
+            <div>
+                <label for="idAlmacen">Almacén</label>
+                <select id="idAlmacen" name="idAlmacen" required>
+                    <option value="">Selecciona un almacén</option>
+                    @foreach (var a in Model.Almacenes)
+                    {
+                        <option value="@a.Id">@a.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="fechaConteo">Fecha del conteo</label>
+                <input id="fechaConteo" name="fechaConteo" type="date" value="@hoy.ToString("yyyy-MM-dd")" max="@hoy.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="campo-ancho">
+                <label for="observacion">Observación (opcional)</label>
+                <input id="observacion" name="observacion" maxlength="300" placeholder="Por ejemplo: conteo de cierre de mes" />
+            </div>
+            <div class="filtros-acciones">
+                <button class="btn btn-primario" type="submit"><i class="bi bi-clipboard-plus"></i>Abrir conteo</button>
+            </div>
+        </form>
+    </section>
+}
+
+<section class="bloque mt-bloque">
+    <form method="get" asp-action="Index" class="filtros">
+        <div>
+            <label for="almacen">Almacén</label>
+            <select id="almacen" name="almacen" data-autoenvio>
+                <option value="">Todos</option>
+                @foreach (var a in Model.Almacenes)
+                {
+                    <option value="@a.Id" selected="@(Model.Almacen == a.Id)">@a.Nombre</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado" data-autoenvio>
+                <option value="">Todos</option>
+                <option value="Abierto" selected="@(Model.Estado == EstadoConteo.Abierto)">Abiertos</option>
+                <option value="Cerrado" selected="@(Model.Estado == EstadoConteo.Cerrado)">Cerrados</option>
+            </select>
+        </div>
+    </form>
+    <div class="tabla-envoltura">
+        <table id="tabla-conteos">
+            <thead><tr><th>Fecha</th><th>Almacén</th><th>Responsable</th><th class="derecha">Lotes</th><th>Avance</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Conteos)
+                {
+                    <tr data-conteo="@c.Id">
+                        <td class="num">@Formatos.Fecha(c.FechaConteo)</td>
+                        <td>@c.Almacen@if (c.Observacion is not null) { <div class="prod-codigo">@c.Observacion</div> }</td>
+                        <td>@c.Responsable</td>
+                        <td class="derecha num">@Formatos.Entero(c.Lotes)</td>
+                        <td class="num">@Formatos.Entero(c.Contados) de @Formatos.Entero(c.Lotes) contados</td>
+                        <td>
+                            <span class="estado @(c.Estado == EstadoConteo.Cerrado ? "est-normal" : "est-bajo-minimo")">@c.Estado</span>
+                            @if (c.FechaCierre is not null)
+                            {
+                                <div class="prod-codigo">@Formatos.FechaHora(c.FechaCierre)</div>
+                            }
+                        </td>
+                        <td class="acciones-fila">
+                            @if (c.Estado == EstadoConteo.Abierto && puedeRegistrar)
+                            {
+                                <a asp-action="Registrar" asp-route-id="@c.Id">Registrar</a>
+                                <form method="post" asp-action="Descartar" asp-route-id="@c.Id" data-confirmar="¿Descartar el conteo abierto del @Formatos.Fecha(c.FechaConteo)? Se perderán las cantidades registradas.">
+                                    <button type="submit" class="enlace-boton">Descartar</button>
+                                </form>
+                            }
+                            @if (c.Estado == EstadoConteo.Cerrado && verResultado)
+                            {
+                                <a asp-controller="Reportes" asp-action="Conteos" asp-route-conteo="@c.Id">Ver resultado</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Conteos.Count == 0)
+                {
+                    <tr><td colspan="7" class="vacio">Todavía no hay conteos con los filtros elegidos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

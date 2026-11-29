@@ -1,0 +1,8 @@
+@model TipoCatalogo
+<nav class="pestanas" aria-label="Catálogos">
+    @foreach (var t in Enum.GetValues<TipoCatalogo>())
+    {
+        <a asp-area="Catalogos" asp-controller="@t.ToString()" asp-action="Index" class="@(t == Model ? "activa" : null)"
+           aria-current="@(t == Model ? "page" : null)">@CatalogoServicio.Titulo(t)</a>
+    }
+</nav>

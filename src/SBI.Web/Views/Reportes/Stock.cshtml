@@ -1,0 +1,99 @@
+@model StockModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Stock consolidado";
+    ViewData["Bajada"] = Model.CorteSeleccionado is { } corte
+        ? $"Stock por producto según el corte del {Formatos.FechaHora(corte.FechaHora)}."
+        : "Stock vigente por producto, sumando todos sus lotes activos y almacenes.";
+    var f = Model.Filtro;
+    var pagina = Model.Pagina;
+    var columnas = 9 + (Model.VerCostos ? 1 : 0);
+
+    string Orden(string clave, string texto)
+    {
+        var activa = (f.Orden ?? "criticidad") == clave;
+        var url = Url.Action("Stock", f.Ruta(new { orden = clave, desc = activa && !f.Desc, pagina = 1 }));
+        var icono = activa ? (f.Desc ? "bi-caret-down-fill" : "bi-caret-up-fill") : string.Empty;
+        return $"<a href=\"{url}\">{System.Net.WebUtility.HtmlEncode(texto)} <i class=\"bi {icono}\"></i></a>";
+    }
+}
+
+@section Filtros {
+    <partial name="_FiltrosStock" model="@(new FiltrosStockVista(Url.Action("Stock")!, f, Model.Opciones, true, Model.Cortes))" />
+}
+
+<section class="bloque">
+    <div class="resumen-filtro">
+        <span id="resumen-resultados">
+            <strong class="num">@Formatos.Entero(pagina.Total)</strong> producto(s)@(f.HayFiltros ? " con los filtros aplicados" : string.Empty)@if (Model.VerCostos)
+            {<text>, con un valor de <strong class="num">@Formatos.Soles(Model.ValorFiltrado)</strong></text>}
+        </span>
+        <span>
+            Ordenado por <strong>@(f.Orden ?? "criticidad")@(f.Desc ? " (descendente)" : string.Empty)</strong>
+            @if (f.Orden is not null && f.Orden != "criticidad")
+            {
+                <text>· <a href="@Url.Action("Stock", f.Ruta(new { orden = (string?)null, desc = false, pagina = 1 }))">ordenar por criticidad</a></text>
+            }
+        </span>
+    </div>
+
+    <div class="tabla-envoltura">
+        <table id="tabla-stock">
+            <thead>
+                <tr>
+                    <th>@Html.Raw(Orden("nombre", "Producto"))</th>
+                    <th>@Html.Raw(Orden("categoria", "Categoría"))</th>
+                    <th>Laboratorio</th>
+                    <th class="derecha">@Html.Raw(Orden("stock", "Stock"))</th>
+                    <th class="derecha">@Html.Raw(Orden("disponible", "Disponible"))</th>
+                    <th class="derecha">Mín.</th>
+                    <th class="derecha">Máx.</th>
+                    <th>@Html.Raw(Orden("vence", "Vence primero"))</th>
+                    @if (Model.VerCostos)
+                    {
+                        <th class="derecha">@Html.Raw(Orden("valor", "Valor"))</th>
+                    }
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in pagina.Filas)
+                {
+                    <tr data-producto="@p.Codigo">
+                        <td>
+                            <div class="prod-nombre">
+                                @if (Model.CorteSeleccionado is null)
+                                {
+                                    <a asp-action="Producto" asp-route-id="@p.IdProducto">@p.Nombre</a>
+                                }
+                                else
+                                {
+                                    @p.Nombre
+                                }
+                            </div>
+                            <div class="prod-codigo">@p.Codigo@(p.Presentacion is null ? string.Empty : ", " + p.Presentacion)</div>
+                        </td>
+                        <td>@p.Categoria</td>
+                        <td>@(p.Laboratorio ?? "—")</td>
+                        <td class="derecha num">@Formatos.Cantidad(p.StockTotal)<div class="prod-codigo">@p.UnidadMedida</div></td>
+                        <td class="derecha num">@Formatos.Cantidad(p.StockDisponible)</td>
+                        <td class="derecha num">@Formatos.Cantidad(p.StockMinimo)</td>
+                        <td class="derecha num">@(p.StockMaximo is { } m ? Formatos.Cantidad(m) : "—")</td>
+                        <td class="num">@Formatos.Fecha(p.VencePrimero)<div class="prod-codigo">@Formatos.Entero(p.Lotes) lote(s)</div></td>
+                        @if (Model.VerCostos)
+                        {
+                            <td class="derecha num">@Formatos.Soles(p.ValorTotal)</td>
+                        }
+                        <td><span class="estado @Formatos.ClaseEstado(p.Estado)">@p.Estado</span></td>
+                    </tr>
+                }
+                @if (pagina.Filas.Count == 0)
+                {
+                    <tr><td colspan="@columnas" class="vacio">Ningún producto coincide con los filtros. Prueba quitando alguno.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Paginacion" model="@(new PaginacionModelo(pagina.Pagina, pagina.Paginas, n => Url.Action("Stock", f.Ruta(new { pagina = n }))))" />
+</section>

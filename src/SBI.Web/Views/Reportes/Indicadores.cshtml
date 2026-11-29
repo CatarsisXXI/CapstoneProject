@@ -1,0 +1,186 @@
+@using System.Text.Json
+@model TableroModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Tablero de indicadores de gestión";
+    ViewData["Bajada"] = "Quiebres de stock, exactitud del inventario, sobreinventario, rotación, alertas y tiempo de los reportes en una sola pantalla.";
+    var q = Model.Quiebres;
+    var p = Model.Periodo;
+    var verDetalle = await PermisosVista.TieneAsync(Permisos.VerReporte("R01"));
+    var verConteos = await PermisosVista.TieneAsync(Permisos.VerReporte("R05"));
+    var meses = q.PorMes.Select(m => new DateTime(m.Anio, m.Mes, 1).ToString("MMM yyyy", Formatos.Cultura)).ToList();
+    var clases = new[] { ClaseRotacion.Alta, ClaseRotacion.Media, ClaseRotacion.Baja, ClaseRotacion.SinMovimiento };
+    var conExactitud = Model.Historial.Where(h => h.Exactitud is not null).ToList();
+    var diferencias = Model.UltimoConteo?.Lineas.Where(l => l.Diferencia != 0).OrderByDescending(l => Math.Abs(l.Diferencia)).ThenBy(l => l.NombreProducto)
+        .Take(10).ToList() ?? [];
+    var tiempos = Model.Tiempos.Where(t => t.Consultas > 0).OrderByDescending(t => t.PromedioMs).ToList();
+    string NombreReporte(string codigo) => codigo == "PAN" ? "Situación general" : SBI.Dominio.Reportes.CatalogoReportes.Buscar(codigo)?.Nombre ?? codigo;
+    const int MaximoQuiebres = 20;
+}
+@section Filtros {
+    <partial name="_FiltrosAnalisis" model="Model.Filtros" />
+}
+
+@if (q.PrimerMovimiento is { } primero && p.Desde < primero)
+{
+    <p class="ayuda texto-alerta" id="aviso-movimientos">
+        Los movimientos registrados empiezan el <strong class="num">@Formatos.Fecha(primero)</strong>: antes de esa fecha no se puede saber si hubo quiebres
+        y el stock se considera sin cambios.
+    </p>
+}
+
+<div class="rejilla rejilla-2-iguales">
+    <section class="bloque" aria-labelledby="titulo-quiebres-mes">
+        <h2 id="titulo-quiebres-mes">Quiebres de stock por mes</h2>
+        <p class="ayuda">Veces que un producto con stock disponible se quedó en cero, del @Formatos.Fecha(p.Desde) al @Formatos.Fecha(p.Hasta).</p>
+        @if (q.Quiebres > 0)
+        {
+            <div class="grafico">
+                <canvas id="grafico-quiebres" role="img" aria-label="Quiebres de stock por mes" data-grafico="barras" data-formato="cantidad" data-enteros
+                        data-colores="[&quot;#B42318&quot;]"
+                        data-etiquetas="@JsonSerializer.Serialize(meses)"
+                        data-valores="@JsonSerializer.Serialize(q.PorMes.Select(m => m.Quiebres))"></canvas>
+            </div>
+        }
+        else
+        {
+            <p class="vacio" id="sin-quiebres">No hubo quiebres de stock en el periodo: ningún producto con stock se quedó en cero.</p>
+        }
+    </section>
+    <section class="bloque" aria-labelledby="titulo-rotacion">
+        <h2 id="titulo-rotacion">Productos por clase de rotación</h2>
+        <p class="ayuda">Según los días de inventario con el consumo del periodo (ventas menos devoluciones de clientes).</p>
+        <div class="grafico">
+            <canvas id="grafico-rotacion" role="img" aria-label="Productos por clase de rotación" data-grafico="dona" data-formato="cantidad"
+                    data-colores="[&quot;#1E7B4A&quot;,&quot;#0B6E5F&quot;,&quot;#B54708&quot;,&quot;#8FAEA6&quot;]"
+                    data-etiquetas="@JsonSerializer.Serialize(clases.Select(c => CodigoBd.Texto(c)))"
+                    data-valores="@JsonSerializer.Serialize(clases.Select(c => Model.Clases.GetValueOrDefault(c)))"></canvas>
+        </div>
+    </section>
+</div>
+
+<section class="bloque mt-bloque" id="quiebres" aria-labelledby="titulo-quiebres">
+    <div class="bloque-cabecera">
+        <h2 id="titulo-quiebres">Productos con quiebres de stock</h2>
+        <span class="texto-suave" id="resumen-quiebres">
+            <strong class="num">@Formatos.Entero(q.ProductosAfectados)</strong> de @Formatos.Entero(q.ProductosEvaluados) producto(s) con stock en el periodo
+        </span>
+    </div>
+    <p class="ayuda">
+        Un quiebre es el día en que el stock disponible de un producto (lotes activos y no vencidos, en almacenes que cuentan como disponibles) llega a cero
+        después de haber tenido unidades el día anterior. Disponibilidad = 1 − días sin stock ÷ (productos con stock en el periodo × @Formatos.Entero(p.Dias) días).
+    </p>
+    <div class="tabla-envoltura">
+        <table id="tabla-quiebres">
+            <thead>
+                <tr><th>Producto</th><th class="derecha">Quiebres</th><th class="derecha">Días sin stock</th><th>Último quiebre</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var f in q.Productos.Take(MaximoQuiebres))
+                {
+                    <tr data-producto="@f.Codigo">
+                        <td>
+                            <div class="prod-nombre">@if (verDetalle) { <a asp-action="Producto" asp-route-id="@f.IdProducto">@f.Nombre</a> } else { @f.Nombre }</div>
+                            <div class="prod-codigo">@f.Codigo · @f.Categoria</div>
+                        </td>
+                        <td class="derecha num">@Formatos.Entero(f.Quiebres)</td>
+                        <td class="derecha num">@Formatos.Entero(f.DiasSinStock)</td>
+                        <td class="num">@Formatos.Fecha(f.UltimoQuiebre)</td>
+                    </tr>
+                }
+                @if (q.Productos.Count == 0)
+                {
+                    <tr><td colspan="4" class="vacio" id="sin-productos-quiebre">Ningún producto se quedó sin stock en el periodo.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (q.Productos.Count > MaximoQuiebres)
+    {
+        <p class="ayuda" id="mas-quiebres">Se muestran los @MaximoQuiebres con más quiebres de @Formatos.Entero(q.Productos.Count). La lista completa está en «Exportar a Excel».</p>
+    }
+</section>
+
+<div class="rejilla rejilla-2-iguales mt-bloque">
+    <section class="bloque" id="exactitud" aria-labelledby="titulo-exactitud">
+        <h2 id="titulo-exactitud">Exactitud del inventario</h2>
+        @if (Model.UltimoConteo is { } ultimo && ultimo.Exactitud is not null)
+        {
+            <p class="ayuda">
+                Exactitud = [1 − Σ |contado − sistema| ÷ Σ contado] × 100 de cada conteo cerrado. Meta: @Formatos.Porcentaje(Model.MetaExactitud).
+                Último: @ultimo.Conteo.Almacen, @Formatos.Fecha(ultimo.Conteo.FechaConteo).
+            </p>
+            @if (conExactitud.Count > 0)
+            {
+                <div class="grafico">
+                    <canvas id="grafico-exactitud" role="img" aria-label="Exactitud de los últimos conteos cerrados" data-grafico="barras" data-formato="cantidad"
+                            data-etiquetas="@JsonSerializer.Serialize(conExactitud.Select(h => Formatos.Fecha(h.Conteo.FechaConteo)))"
+                            data-valores="@JsonSerializer.Serialize(conExactitud.Select(h => h.Exactitud))"></canvas>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="vacio" id="sin-exactitud">
+                No hay datos suficientes para calcular la exactitud del inventario: registra y cierra un conteo físico con al menos una cantidad contada.
+            </p>
+        }
+    </section>
+    <section class="bloque" id="diferencias" aria-labelledby="titulo-diferencias">
+        <h2 id="titulo-diferencias">Mayores diferencias del último conteo</h2>
+        <p class="ayuda">Productos cuyo stock contado más se aleja del registrado en el sistema (diferencia = contado − sistema).</p>
+        <div class="tabla-envoltura">
+            <table id="tabla-diferencias">
+                <thead>
+                    <tr><th>Producto</th><th>Lote</th><th class="derecha">Sistema</th><th class="derecha">Contado</th><th class="derecha">Diferencia</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in diferencias)
+                    {
+                        <tr data-producto="@l.CodigoProducto">
+                            <td><div class="prod-nombre">@l.NombreProducto</div><div class="prod-codigo">@l.CodigoProducto</div></td>
+                            <td>@l.NumeroLote</td>
+                            <td class="derecha num">@Formatos.Cantidad(l.StockSistema)</td>
+                            <td class="derecha num">@Formatos.Cantidad(l.CantidadContada)</td>
+                            <td class="derecha num @(l.Diferencia < 0 ? "texto-critico" : "texto-sobre")">@(l.Diferencia > 0 ? "+" : string.Empty)@Formatos.Cantidad(l.Diferencia)</td>
+                        </tr>
+                    }
+                    @if (diferencias.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="vacio" id="sin-diferencias">
+                                @(Model.UltimoConteo is null ? "Aún no hay conteos cerrados." : "El último conteo no tiene diferencias.")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (verConteos && Model.UltimoConteo is not null)
+        {
+            <p class="ayuda mt-bloque"><a asp-action="Conteos" asp-route-conteo="@Model.UltimoConteo.Conteo.Id">Ver el detalle del conteo en «Exactitud del inventario»</a></p>
+        }
+    </section>
+</div>
+
+<section class="bloque mt-bloque" id="tiempos" aria-labelledby="titulo-tiempos">
+    <h2 id="titulo-tiempos">Tiempo promedio de generación por reporte</h2>
+    <p class="ayuda">Desde que empieza la consulta hasta que la página está generada, según el registro de consultas. La meta es menos de 10 segundos.</p>
+    @if (tiempos.Count > 0)
+    {
+        <div class="grafico">
+            <canvas id="grafico-tiempos" role="img" aria-label="Tiempo promedio por reporte en milisegundos" data-grafico="barras-h" data-formato="cantidad"
+                    data-etiquetas="@JsonSerializer.Serialize(tiempos.Select(t => $"{t.Codigo} · {NombreReporte(t.Codigo)}"))"
+                    data-valores="@JsonSerializer.Serialize(tiempos.Select(t => t.PromedioMs))"></canvas>
+        </div>
+    }
+    else
+    {
+        <p class="vacio" id="sin-tiempos">Aún no hay consultas registradas.</p>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+    <script src="~/js/graficos.js" asp-append-version="true"></script>
+}

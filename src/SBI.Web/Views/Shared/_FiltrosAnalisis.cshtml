@@ -1,0 +1,82 @@
+@model FiltrosAnalisisVista
+@{
+    var f = Model.Filtro;
+    var p = Model.Periodo.Periodo;
+    var hoy = FiltroAnalisisModelo.Iso(DateOnly.FromDateTime(DateTime.Today));
+}
+<form method="get" asp-action="@Model.Accion" class="filtros" aria-label="Filtros">
+    <div>
+        <label for="desde">Desde</label>
+        <input id="desde" name="desde" type="date" value="@FiltroAnalisisModelo.Iso(p.Desde)" max="@hoy" />
+    </div>
+    <div>
+        <label for="hasta">Hasta</label>
+        <input id="hasta" name="hasta" type="date" value="@FiltroAnalisisModelo.Iso(p.Hasta)" max="@hoy" />
+    </div>
+    <div>
+        <label for="categoria">Categoría</label>
+        <select id="categoria" name="categoria">
+            <option value="">Todas</option>
+            @foreach (var o in Model.Opciones.Categorias)
+            {
+                <option value="@o.Id" selected="@(f.Categoria == o.Id)">@o.Nombre</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="proveedor">Proveedor</label>
+        <select id="proveedor" name="proveedor">
+            <option value="">Todos</option>
+            @foreach (var o in Model.Opciones.Proveedores)
+            {
+                <option value="@o.Id" selected="@(f.Proveedor == o.Id)">@o.Nombre</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="almacen">Almacén</label>
+        <select id="almacen" name="almacen">
+            <option value="">Todos</option>
+            @foreach (var o in Model.Opciones.Almacenes)
+            {
+                <option value="@o.Id" selected="@(f.Almacen == o.Id)">@o.Nombre</option>
+            }
+        </select>
+    </div>
+    @if (Model.Situaciones.Count > 0)
+    {
+        <div>
+            <label for="situacion">@Model.EtiquetaSituacion</label>
+            <select id="situacion" name="situacion">
+                <option value="">Todas</option>
+                @foreach (var o in Model.Situaciones)
+                {
+                    <option value="@o.Valor" selected="@(f.Situacion == o.Valor)">@o.Texto</option>
+                }
+            </select>
+        </div>
+    }
+    <div class="campo-ancho">
+        <label for="q">Producto</label>
+        <input id="q" name="q" type="search" value="@f.Q" placeholder="Código, nombre o principio activo" />
+    </div>
+    <div class="filtros-acciones">
+        <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+        @if (f.HayFiltros)
+        {
+            <a class="btn btn-secundario" asp-action="@Model.Accion" id="limpiar-filtros">Limpiar filtros</a>
+        }
+    </div>
+</form>
+<p class="ayuda" id="periodo-analisis">
+    Consumo del <strong class="num">@Formatos.Fecha(p.Desde)</strong> al <strong class="num">@Formatos.Fecha(p.Hasta)</strong>
+    (@Formatos.Entero(p.Dias) días): ventas menos devoluciones de clientes. Los traslados entre almacenes, las compras y los ajustes no cuentan.
+    @if (Model.Periodo.PorDefecto)
+    {
+        <text>Por defecto, el periodo termina en la fecha de la última actualización de los datos.</text>
+    }
+</p>
+@if (Model.Periodo.Aviso is { } aviso)
+{
+    <p class="ayuda texto-alerta" id="aviso-periodo">@aviso</p>
+}

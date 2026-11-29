@@ -1,0 +1,55 @@
+@model DetalleCargaModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = $"Detalle de la carga {Model.Carga.Id}";
+    ViewData["Bajada"] = $"{CodigoBd.Texto(Model.Carga.Tipo)} desde {Model.Carga.Origen}, iniciada el {Formatos.FechaHora(Model.Carga.FechaInicio)}.";
+}
+<a class="volver" asp-action="Cargas"><i class="bi bi-arrow-left"></i>Volver al historial de cargas</a>
+
+<partial name="_ResumenCarga" model="Model" />
+
+<section class="bloque mt-bloque">
+    <h2>Filas rechazadas y advertencias</h2>
+    <p class="ayuda">Cada fila rechazada no se aplicó; las advertencias se aplicaron con la corrección indicada. Se muestran hasta 1 000.</p>
+    <div class="tabla-envoltura">
+        <table id="tabla-rechazos">
+            <thead><tr><th>Tipo</th><th>Entidad</th><th class="derecha">Fila</th><th>Clave en la fuente</th><th>Motivo</th><th>Valor</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model.Rechazos)
+                {
+                    <tr>
+                        <td><span class="estado @Formatos.ClaseEstado(CodigoBd.Codigo(r.Severidad))">@CodigoBd.Texto(r.Severidad)</span></td>
+                        <td>@r.Entidad.Replace('_', ' ')</td>
+                        <td class="derecha num">@r.Fila</td>
+                        <td>@(r.ClaveOrigen ?? "—")</td>
+                        <td>@r.Motivo</td>
+                        <td>@(r.Valor ?? "—")</td>
+                    </tr>
+                }
+                @if (Model.Rechazos.Count == 0)
+                {
+                    <tr><td colspan="6" class="vacio">La carga no tuvo rechazos ni advertencias.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@if (Model.Diferencias.Count > 0)
+{
+    <section class="bloque mt-bloque">
+        <h2>Diferencias con datos modificados en el SBI</h2>
+        <p class="ayuda">Estos campos se modificaron en el SBI y latgroup trae otro valor; no se sobrescribieron (DD17).</p>
+        <div class="tabla-envoltura">
+            <table id="tabla-diferencias">
+                <thead><tr><th>Entidad</th><th>Registro</th><th>Campo</th><th>Valor en el SBI</th><th>Valor en latgroup</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Diferencias)
+                    {
+                        <tr><td>@d.Entidad</td><td>@d.IdRegistro</td><td>@d.Campo</td><td>@d.ValorSbi</td><td>@d.ValorFuente</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

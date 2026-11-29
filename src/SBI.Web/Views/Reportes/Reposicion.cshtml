@@ -1,0 +1,66 @@
+@model AnalisisModelo<FilaReposicion>
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Sugerencia de reposición";
+    ViewData["Bajada"] = "Qué productos reponer y en qué cantidad, según el stock disponible, el stock mínimo y el consumo promedio del periodo.";
+    var f = Model.Filtro;
+    var u = Model.Umbrales;
+    var columnas = 8 + (Model.VerCostos ? 1 : 0);
+    var verDetalle = await PermisosVista.TieneAsync(Permisos.VerReporte("R01"));
+}
+@section Filtros {
+    <partial name="_FiltrosAnalisis" model="Model.Filtros" />
+}
+
+<section class="bloque">
+    <div class="resumen-filtro">
+        <span id="resumen-resultados"><strong class="num">@Formatos.Entero(Model.Total)</strong> producto(s) por reponer@(f.HayFiltros ? " con los filtros aplicados" : string.Empty)</span>
+        <span>Ordenado por <strong>urgencia</strong></span>
+    </div>
+    <p class="ayuda" id="formula-reposicion">
+        Stock objetivo = mínimo + consumo diario × @u.DiasCoberturaReposicion días, sin pasar del máximo si está definido.
+        Cantidad sugerida = stock objetivo − stock disponible, redondeada al entero superior. Es una guía para preparar la orden de compra en latgroup.
+    </p>
+    <div class="tabla-envoltura">
+        <table id="tabla-reposicion">
+            <thead>
+                <tr>
+                    <th>Producto</th><th>Proveedor</th><th class="derecha">Disponible</th><th class="derecha">Mínimo</th><th class="derecha">Consumo diario</th>
+                    <th class="derecha">Días de inventario</th><th class="derecha">Stock objetivo</th><th class="derecha">Cantidad sugerida</th>
+                    @if (Model.VerCostos)
+                    {
+                        <th class="derecha">Costo estimado</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Model.Filas)
+                {
+                    var p = x.Producto;
+                    <tr data-producto="@p.Codigo" class="@(p.Disponible <= 0 ? "fila-critica" : "fila-alerta")">
+                        <td>
+                            <div class="prod-nombre">@if (verDetalle) { <a asp-action="Producto" asp-route-id="@p.IdProducto">@p.Nombre</a> } else { @p.Nombre }</div>
+                            <div class="prod-codigo">@p.Codigo · @p.Categoria</div>
+                        </td>
+                        <td>@(p.Proveedor ?? "—")</td>
+                        <td class="derecha num">@Formatos.Cantidad(p.Disponible)<div class="prod-codigo">@p.Unidad</div></td>
+                        <td class="derecha num">@Formatos.Cantidad(p.Minimo)</td>
+                        <td class="derecha num">@Formatos.Cantidad(Math.Round(p.ConsumoDiario, 2))</td>
+                        <td class="derecha num">@(p.DiasInventario is { } d ? Formatos.Cantidad(Math.Round(d, 0)) : "—")</td>
+                        <td class="derecha num">@Formatos.Cantidad(Math.Round(x.StockObjetivo, 2))</td>
+                        <td class="derecha num"><strong>@Formatos.Cantidad(x.Sugerida)</strong></td>
+                        @if (Model.VerCostos)
+                        {
+                            <td class="derecha num">@(x.CostoEstimado is { } c ? Formatos.Soles(c) : "—")</td>
+                        }
+                    </tr>
+                }
+                @if (Model.Total == 0)
+                {
+                    <tr><td colspan="@columnas" class="vacio" id="sin-resultados">No hay productos que reponer: el stock disponible cubre el mínimo y el consumo de los próximos @u.DiasCoberturaReposicion días.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="@(new PaginacionModelo(Model.Pagina, Model.Paginas, n => Url.Action("Reposicion", f.Ruta(new { pagina = n }))))" />
+</section>

@@ -1,0 +1,27 @@
+@model PaginacionModelo
+@if (Model.Paginas > 1)
+{
+    var desde = Math.Max(1, Model.Pagina - 4);
+    var hasta = Math.Min(Model.Paginas, desde + 8);
+    <nav class="paginacion" aria-label="Paginación">
+        @if (Model.Pagina > 1)
+        {
+            <a href="@Model.Url(Model.Pagina - 1)" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></a>
+        }
+        @for (var n = desde; n <= hasta; n++)
+        {
+            if (n == Model.Pagina)
+            {
+                <span class="actual" aria-current="page">@n</span>
+            }
+            else
+            {
+                <a href="@Model.Url(n)">@n</a>
+            }
+        }
+        @if (Model.Pagina < Model.Paginas)
+        {
+            <a href="@Model.Url(Model.Pagina + 1)" aria-label="Página siguiente"><i class="bi bi-chevron-right"></i></a>
+        }
+    </nav>
+}

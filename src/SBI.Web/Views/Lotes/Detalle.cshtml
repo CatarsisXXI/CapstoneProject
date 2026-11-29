@@ -1,0 +1,130 @@
+@using SBI.Dominio.Reglas
+@model LoteDetalleModelo
+@{
+    var l = Model.Lote;
+    var p = l.Producto!;
+    ViewData["Title"] = $"Lote {l.NumeroLote}";
+    ViewData["Bajada"] = $"{p.Codigo} · {p.Nombre}";
+    ViewData["OcultarCostos"] = !Model.VerCostos;
+    var puedeEditar = await PermisosVista.TieneAsync(Permisos.LotesEditar);
+    var puedeAjustar = await PermisosVista.TieneAsync(Permisos.LotesAjustarStock);
+    var puedeAnular = await PermisosVista.TieneAsync(Permisos.LotesAnular);
+    var activo = l.Estado == EstadoLote.Activo;
+    var deLatgroup = l.Origen == OrigenDato.Latgroup;
+    var vencimiento = ReglasVencimiento.Estado(l.FechaVencimiento, DateOnly.FromDateTime(DateTime.Today));
+}
+<a class="volver" asp-controller="Productos" asp-action="Detalle" asp-route-id="@p.Id"><i class="bi bi-arrow-left"></i>Volver al producto</a>
+
+@* Si se llega aquí al intentar ajustar un lote de latgroup, el mismo aviso ya viene como mensaje (HU18 CA4). *@
+@if (deLatgroup && TempData.Peek("Info") is null)
+{
+    <div class="aviso-origen" id="aviso-origen">
+        <i class="bi bi-info-circle"></i>
+        @LoteServicio.MensajeLatgroup
+    </div>
+}
+@if (!activo)
+{
+    <div class="mensaje mensaje-info" id="aviso-anulado">
+        Lote anulado: su stock ya no se suma en los reportes. Motivo: @l.MotivoAnulacion
+    </div>
+}
+
+<div class="acciones-pagina">
+    @if (puedeEditar && activo)
+    {
+        <a class="btn btn-primario" asp-action="Editar" asp-route-id="@l.Id" id="editar-lote"><i class="bi bi-pencil"></i>Editar</a>
+    }
+    @if (puedeAjustar && activo && !deLatgroup)
+    {
+        <a class="btn btn-secundario" asp-action="Ajustar" asp-route-id="@l.Id" id="ajustar-otro"><i class="bi bi-plus-slash-minus"></i>Ajustar stock</a>
+    }
+    @if (puedeAnular)
+    {
+        <form method="post" asp-action="Eliminar" asp-route-id="@l.Id"
+              data-confirmar="¿Eliminar el lote @l.NumeroLote? Si tiene movimientos o conteos se anulará en lugar de eliminarse.">
+            <button class="btn btn-peligro" type="submit"><i class="bi bi-trash"></i>Eliminar</button>
+        </form>
+    }
+</div>
+
+<div class="rejilla rejilla-2 mt-bloque">
+    <section class="bloque">
+        <dl class="datos" id="datos-lote">
+            <div><dt>Número de lote</dt><dd>@l.NumeroLote</dd></div>
+            <div><dt>Estado</dt><dd><span class="estado @(activo ? "est-normal" : "est-inactivo")">@l.Estado</span></dd></div>
+            <div><dt>Fabricación</dt><dd class="num">@Formatos.Fecha(l.FechaFabricacion)</dd></div>
+            <div>
+                <dt>Vencimiento</dt>
+                <dd class="num">
+                    @Formatos.Fecha(l.FechaVencimiento)
+                    @if (l.FechaVencimiento is not null && vencimiento != EstadoVencimiento.Vigente)
+                    {
+                        <span class="@(vencimiento == EstadoVencimiento.Vencido ? "venc-vencido" : "venc-por-vencer")">@CodigoBd.Texto(vencimiento)</span>
+                    }
+                </dd>
+            </div>
+            <div><dt>Proveedor</dt><dd>@(l.Proveedor?.RazonSocial ?? "—")</dd></div>
+            @if (Model.VerCostos)
+            {
+                <div><dt>Costo unitario</dt><dd class="num">@Formatos.Soles(l.CostoUnitario)</dd></div>
+            }
+            <div><dt>Origen</dt><dd>@CodigoBd.Texto(l.Origen)@(l.ModificadoEnSbi ? " · modificado en el SBI" : string.Empty)</dd></div>
+        </dl>
+    </section>
+
+    <section class="bloque">
+        <h2>Stock por almacén</h2>
+        <div class="tabla-envoltura">
+            <table id="tabla-stock-lote">
+                <thead><tr><th>Almacén</th><th class="num">Cantidad</th><th>Actualizado</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var s in l.Stocks.OrderBy(s => s.Almacen?.Nombre))
+                    {
+                        <tr data-almacen="@s.Almacen?.Codigo">
+                            <td>@s.Almacen?.Nombre</td>
+                            <td class="num">@Formatos.Cantidad(s.Cantidad)</td>
+                            <td class="num">@Formatos.FechaHora(s.FechaActualizacion)</td>
+                            <td class="acciones-fila">
+                                @if (puedeAjustar && activo && !deLatgroup && s.Almacen?.Activo == true)
+                                {
+                                    <a asp-action="Ajustar" asp-route-id="@l.Id" asp-route-almacen="@s.IdAlmacen">Ajustar</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (l.Stocks.Count == 0)
+                    {
+                        <tr><td colspan="4" class="vacio">El lote no tiene stock en ningún almacén.</td></tr>
+                    }
+                </tbody>
+                <tfoot><tr><th>Total</th><th class="num" id="stock-lote-total">@Formatos.Cantidad(l.Stocks.Sum(s => s.Cantidad))</th><th></th><th></th></tr></tfoot>
+            </table>
+        </div>
+    </section>
+</div>
+
+@if (puedeAnular && activo)
+{
+    <section class="bloque mt-bloque">
+        <h2>Anular lote</h2>
+        <p class="ayuda">El lote se conserva en el historial, pero su stock deja de sumarse en los reportes. Indica el motivo (al menos @LoteServicio.MotivoMinimo caracteres).</p>
+        <form method="post" asp-action="Anular" asp-route-id="@l.Id" data-confirmar="¿Anular el lote @l.NumeroLote? Su stock dejará de sumarse en los reportes.">
+            <div class="campo">
+                <label for="motivo-anulacion">Motivo de la anulación</label>
+                <input id="motivo-anulacion" name="motivo" maxlength="300" required minlength="@LoteServicio.MotivoMinimo" />
+            </div>
+            <button class="btn btn-peligro" type="submit"><i class="bi bi-x-octagon"></i>Anular lote</button>
+        </form>
+    </section>
+}
+
+<section class="bloque mt-bloque">
+    <h2>Historial de movimientos</h2>
+    <partial name="_Movimientos" model="Model.Movimientos" />
+</section>
+
+@if (Model.VerAuditoria)
+{
+    <partial name="_HistorialAuditoria" model="Model.Auditoria" />
+}

@@ -1,0 +1,197 @@
+@inject CargaConsultaServicio CargasVista
+@inject UsuarioServicio UsuariosVista
+@{
+    var permisos = await PermisosVista.TodosAsync();
+    var controlador = ViewContext.RouteData.Values["controller"] as string;
+    var accion = ViewContext.RouteData.Values["action"] as string;
+    var actualizado = await CargasVista.UltimaActualizacionAsync();
+
+    string Activo(string c, string? a = null) => controlador == c && (a is null || accion == a) ? "activo" : string.Empty;
+    bool Tiene(string permiso) => permisos.Contains(permiso);
+    var algunReporte = permisos.Any(p => p.StartsWith("Reportes.", StringComparison.Ordinal));
+    var area = ViewContext.RouteData.Values["area"] as string;
+    var pendientes = Tiene(Permisos.UsuariosAprobar) ? await UsuariosVista.PendientesAsync() : 0;
+    var administra = Tiene(Permisos.UsuariosVer) || Tiene(Permisos.PerfilesGestionar) || Tiene(Permisos.ParametrosGestionar);
+}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] | SBI-PE Pharma Elite</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap-grid.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap-utilities.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true">
+</head>
+<body>
+<div class="app">
+    <aside class="lateral">
+        <a class="marca" asp-area="" asp-controller="Inicio" asp-action="Index">
+            <span class="marca-cruz" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><path fill="#fff" d="M7.5 2h5v5.5H18v5h-5.5V18h-5v-5.5H2v-5h5.5z" /></svg>
+            </span>
+            <span>
+                <span class="marca-nombre d-block">Pharma Elite</span>
+                <span class="marca-sub d-block">Control de inventarios</span>
+            </span>
+        </a>
+
+        <nav class="nav" aria-label="Navegación principal">
+            @if (Tiene(Permisos.PanelVer))
+            {
+                <a asp-area="" asp-controller="Inicio" asp-action="Index" class="@Activo("Inicio")"><i class="bi bi-grid-1x2"></i>Situación general</a>
+            }
+            @if (algunReporte)
+            {
+                <a asp-area="" asp-controller="Reportes" asp-action="Index" class="@Activo("Reportes", "Index")"><i class="bi bi-journal-text"></i>Centro de reportes</a>
+            }
+            @if (Tiene("Reportes.R01.Ver"))
+            {
+                <a asp-area="" asp-controller="Reportes" asp-action="Stock" class="@(Activo("Reportes", "Stock") + Activo("Reportes", "Producto"))"><i class="bi bi-box-seam"></i>Stock consolidado</a>
+            }
+            @if (Tiene(Permisos.VerReporte("R02")))
+            {
+                <a asp-area="" asp-controller="Reportes" asp-action="BajoMinimo" class="@Activo("Reportes", "BajoMinimo")"><i class="bi bi-exclamation-triangle"></i>Bajo mínimo</a>
+            }
+            @if (Tiene(Permisos.VerReporte("R03")))
+            {
+                <a asp-area="" asp-controller="Reportes" asp-action="Vencimientos" class="@Activo("Reportes", "Vencimientos")"><i class="bi bi-calendar-x"></i>Vencimientos</a>
+            }
+            @if (Tiene(Permisos.VerReporte("R04")))
+            {
+                <a asp-area="" asp-controller="Reportes" asp-action="Disponibilidad" class="@Activo("Reportes", "Disponibilidad")"><i class="bi bi-search"></i>Disponibilidad</a>
+            }
+            @if (Tiene(Permisos.VerReporte("R09")) || Tiene(Permisos.VerReporte("R10")) || Tiene(Permisos.VerReporte("R11")) || Tiene(Permisos.VerReporte("R12")))
+            {
+                <div class="nav-grupo">Análisis</div>
+                @if (Tiene(Permisos.VerReporte("R12")))
+                {
+                    <a asp-area="" asp-controller="Reportes" asp-action="Indicadores" class="@Activo("Reportes", "Indicadores")"><i class="bi bi-speedometer2"></i>Tablero de gestión</a>
+                }
+                @if (Tiene(Permisos.VerReporte("R09")))
+                {
+                    <a asp-area="" asp-controller="Reportes" asp-action="Rotacion" class="@Activo("Reportes", "Rotacion")"><i class="bi bi-arrow-repeat"></i>Rotación</a>
+                }
+                @if (Tiene(Permisos.VerReporte("R10")))
+                {
+                    <a asp-area="" asp-controller="Reportes" asp-action="Sobreinventario" class="@Activo("Reportes", "Sobreinventario")"><i class="bi bi-arrow-up-circle"></i>Sobreinventario</a>
+                }
+                @if (Tiene(Permisos.VerReporte("R11")))
+                {
+                    <a asp-area="" asp-controller="Reportes" asp-action="Reposicion" class="@Activo("Reportes", "Reposicion")"><i class="bi bi-cart-plus"></i>Sugerencia de reposición</a>
+                }
+            }
+            @if (Tiene(Permisos.ProductosVer) || Tiene(Permisos.CatalogosVer))
+            {
+                <div class="nav-grupo">Mantenimiento</div>
+                @if (Tiene(Permisos.ProductosVer))
+                {
+                    <a asp-area="" asp-controller="Productos" asp-action="Index" class="@(Activo("Productos") + Activo("Lotes"))"><i class="bi bi-capsule"></i>Productos y lotes</a>
+                }
+                @if (Tiene(Permisos.CatalogosVer))
+                {
+                    <a asp-area="Catalogos" asp-controller="Categorias" asp-action="Index" class="@(area == "Catalogos" ? "activo" : string.Empty)"><i class="bi bi-tags"></i>Catálogos</a>
+                }
+            }
+            @if (Tiene(Permisos.ConteosVer) || Tiene(Permisos.CargasVer) || Tiene(Permisos.VerReporte("R05")) || Tiene(Permisos.VerReporte("R06")) || Tiene(Permisos.VerReporte("R07")))
+            {
+                <div class="nav-grupo">Control</div>
+                @if (Tiene(Permisos.ConteosVer))
+                {
+                    <a asp-area="" asp-controller="Conteos" asp-action="Index" class="@Activo("Conteos")"><i class="bi bi-clipboard-check"></i>Conteo físico</a>
+                }
+                @if (Tiene(Permisos.VerReporte("R05")))
+                {
+                    <a asp-area="" asp-controller="Reportes" asp-action="Conteos" class="@Activo("Reportes", "Conteos")"><i class="bi bi-bullseye"></i>Exactitud del inventario</a>
+                }
+                @if (Tiene(Permisos.CargasVer))
+                {
+                    <a asp-area="" asp-controller="Cargas" asp-action="Index" class="@Activo("Cargas")"><i class="bi bi-cloud-arrow-up"></i>Cargas de datos</a>
+                }
+                @if (Tiene(Permisos.VerReporte("R06")))
+                {
+                    <a asp-area="" asp-controller="Reportes" asp-action="Cargas" class="@(Activo("Reportes", "Cargas") + Activo("Reportes", "Carga"))"><i class="bi bi-clock-history"></i>Historial de cargas</a>
+                }
+                @if (Tiene(Permisos.VerReporte("R07")))
+                {
+                    <a asp-area="" asp-controller="Reportes" asp-action="Auditoria" class="@Activo("Reportes", "Auditoria")"><i class="bi bi-shield-check"></i>Auditoría de cambios</a>
+                }
+            }
+            @if (administra)
+            {
+                <div class="nav-grupo">Administración</div>
+                @if (Tiene(Permisos.UsuariosVer))
+                {
+                    <a asp-area="Admin" asp-controller="Usuarios" asp-action="Index" class="@(area == "Admin" ? Activo("Usuarios") : string.Empty)">
+                        <i class="bi bi-people"></i>Usuarios
+                        @if (pendientes > 0)
+                        {
+                            <span class="contador" id="contador-pendientes" title="Solicitudes pendientes">@pendientes</span>
+                        }
+                    </a>
+                }
+                @if (Tiene(Permisos.PerfilesGestionar))
+                {
+                    <a asp-area="Admin" asp-controller="Perfiles" asp-action="Index" class="@(area == "Admin" ? Activo("Perfiles") : string.Empty)"><i class="bi bi-ui-checks-grid"></i>Perfiles y permisos</a>
+                }
+                @if (Tiene(Permisos.ParametrosGestionar))
+                {
+                    <a asp-area="Admin" asp-controller="Parametros" asp-action="Index" class="@(area == "Admin" ? Activo("Parametros") : string.Empty)"><i class="bi bi-sliders"></i>Parámetros</a>
+                }
+            }
+        </nav>
+
+        <div class="lateral-pie">SBI-PE · Sprint 4<br>Versión 4.0</div>
+    </aside>
+
+    <main class="principal">
+        <header class="cabecera" id="encabezado">
+            <div>
+                <h1>@ViewData["Title"]</h1>
+                @if (ViewData["Bajada"] is string bajada)
+                {
+                    <p>@bajada</p>
+                }
+            </div>
+            <div class="sesion">
+                @if (Tiene(Permisos.VerReporte("R04")))
+                {
+                    <form class="buscador-superior" id="buscador-superior" method="get" asp-area="" asp-controller="Reportes" asp-action="Disponibilidad"
+                          role="search" aria-label="Consultar disponibilidad">
+                        <input type="search" name="q" id="buscador-superior-q" placeholder="¿Hay stock? Código o nombre" aria-label="Código o nombre del producto"
+                               value="@(controlador == "Reportes" && accion == "Disponibilidad" ? Context.Request.Query["q"].ToString() : null)" />
+                        <button class="btn btn-secundario" type="submit" aria-label="Buscar disponibilidad"><i class="bi bi-search"></i></button>
+                    </form>
+                }
+                <div class="corte" id="fecha-actualizacion">
+                    @if (actualizado is not null)
+                    {
+                        <text>Datos actualizados al<br><strong class="num">@Formatos.FechaHora(actualizado)</strong></text>
+                    }
+                    else
+                    {
+                        <text>Aún no hay datos cargados</text>
+                    }
+                </div>
+                <div class="usuario">
+                    <div class="usuario-datos">
+                        <div class="usuario-nombre">@User.NombreCompleto()</div>
+                        <div class="usuario-rol">@User.Perfil()</div>
+                    </div>
+                    <form method="post" asp-area="" asp-controller="Cuenta" asp-action="CerrarSesion">
+                        <button class="btn-salir" type="submit">Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <partial name="_Mensajes" />
+
+        @RenderBody()
+    </main>
+</div>
+<script src="~/js/app.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

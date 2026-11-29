@@ -1,0 +1,84 @@
+@using SBI.Dominio.Enumeraciones
+@model VencimientosModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Vencimientos";
+    ViewData["Bajada"] = $"Lotes con stock ya vencidos y lotes que vencen en los próximos {Model.Horizonte} días.";
+    var f = Model.Filtro;
+    var vencidos = Model.Reporte.Filas.Where(l => l.Estado == EstadoVencimiento.Vencido).ToList();
+    var porVencer = Model.Reporte.Filas.Where(l => l.Estado == EstadoVencimiento.PorVencer).ToList();
+}
+@section Filtros {
+    <form method="get" asp-action="Vencimientos" class="filtros" aria-label="Filtros">
+        <div>
+            <label for="horizonte">Horizonte (días)</label>
+            <input id="horizonte" name="horizonte" type="number" min="1" max="730" step="1" value="@Model.Horizonte" />
+        </div>
+        <div>
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria">
+                <option value="">Todas</option>
+                @foreach (var o in Model.Opciones.Categorias)
+                {
+                    <option value="@o.Id" selected="@(f.Categoria == o.Id)">@o.Nombre</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="almacen">Almacén</label>
+            <select id="almacen" name="almacen">
+                <option value="">Todos</option>
+                @foreach (var o in Model.Opciones.Almacenes)
+                {
+                    <option value="@o.Id" selected="@(f.Almacen == o.Id)">@o.Nombre</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="estado">Estado de vencimiento</label>
+            <select id="estado" name="estado">
+                <option value="">Vencidos y por vencer</option>
+                <option value="Vencido" selected="@(f.Estado == "Vencido")">Solo vencidos</option>
+                <option value="PorVencer" selected="@(f.Estado == "PorVencer")">Solo por vencer</option>
+            </select>
+        </div>
+        <div class="campo-ancho">
+            <label for="q">Producto o lote</label>
+            <input id="q" name="q" type="search" value="@f.Q" placeholder="Código, nombre o número de lote" />
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+            @if (f.HayFiltros)
+            {
+                <a class="btn btn-secundario" asp-action="Vencimientos" id="limpiar-filtros">Limpiar filtros</a>
+            }
+        </div>
+    </form>
+    <p class="ayuda">El horizonte por defecto es de @Model.HorizontePorDefecto días (parámetro del sistema); cambiarlo aquí solo afecta a esta consulta.</p>
+}
+
+@if (Model.Reporte.LotesSinFecha > 0)
+{
+    <div class="mensaje mensaje-info" id="lotes-sin-fecha">
+        <i class="bi bi-info-circle"></i> @Formatos.Entero(Model.Reporte.LotesSinFecha) lote(s) con stock no tienen fecha de vencimiento: se consideran vigentes.
+        Conviene completar ese dato.
+    </div>
+}
+
+@if (f.Estado != "PorVencer")
+{
+    <section class="bloque grupo-vencidos" id="grupo-vencidos" aria-labelledby="titulo-vencidos">
+        <h2 id="titulo-vencidos"><i class="bi bi-calendar-x"></i> Vencidos (@Formatos.Entero(vencidos.Count))</h2>
+        <p class="ayuda">Ya no cuentan como stock disponible. Deben retirarse, devolverse al proveedor o darse de baja.</p>
+        @await Html.PartialAsync("_TablaVencimientos", (vencidos, Model.VerCostos, "tabla-vencidos", "No hay lotes vencidos con stock."))
+    </section>
+}
+
+@if (f.Estado != "Vencido")
+{
+    <section class="bloque grupo-por-vencer mt-bloque" id="grupo-por-vencer" aria-labelledby="titulo-por-vencer">
+        <h2 id="titulo-por-vencer"><i class="bi bi-hourglass-split"></i> Por vencer en los próximos @Model.Horizonte días (@Formatos.Entero(porVencer.Count))</h2>
+        <p class="ayuda">Del más próximo al más lejano. Priorízalos en las ventas o coordina su rotación.</p>
+        @await Html.PartialAsync("_TablaVencimientos", (porVencer, Model.VerCostos, "tabla-por-vencer", $"No hay lotes que venzan en los próximos {Model.Horizonte} días."))
+    </section>
+}

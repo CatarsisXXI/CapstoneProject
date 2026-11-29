@@ -1,0 +1,157 @@
+@using SBI.Dominio.Reglas
+@model ProductoDetalleModelo
+@{
+    var p = Model.Producto;
+    ViewData["Title"] = p.Nombre;
+    ViewData["Bajada"] = $"Producto {p.Codigo} · {p.Categoria?.Nombre}";
+    var puedeEditar = await PermisosVista.TieneAsync(Permisos.ProductosEditar);
+    var puedeEliminar = await PermisosVista.TieneAsync(Permisos.ProductosEliminar);
+    var puedeCrearLote = await PermisosVista.TieneAsync(Permisos.LotesCrear);
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+    var activos = Model.Lotes.Where(l => l.Estado == EstadoLote.Activo).ToList();
+    var total = activos.SelectMany(l => l.Stocks).Sum(s => s.Cantidad);
+}
+<a class="volver" asp-action="Index"><i class="bi bi-arrow-left"></i>Volver a productos</a>
+
+@if (p.Origen == OrigenDato.Latgroup)
+{
+    <div class="aviso-origen" id="aviso-origen">
+        <i class="bi bi-info-circle"></i>
+        Este producto proviene de <strong>latgroup</strong>.
+        @if (p.ModificadoEnSbi)
+        {
+            <text>Se modificó en el SBI, así que la sincronización ya no sobrescribe sus datos: las diferencias con la fuente se informan en el resumen de cada carga.</text>
+        }
+        else
+        {
+            <text>Sus datos se actualizan en cada sincronización; si los modificas aquí, la sincronización dejará de sobrescribirlos.</text>
+        }
+        El mínimo y el máximo los mantiene siempre el SBI.
+    </div>
+}
+
+<div class="acciones-pagina">
+    @if (puedeEditar)
+    {
+        <a class="btn btn-primario" asp-action="Editar" asp-route-id="@p.Id" id="editar-producto"><i class="bi bi-pencil"></i>Editar</a>
+    }
+    @if (puedeCrearLote && p.Activo)
+    {
+        <a class="btn btn-secundario" asp-controller="Lotes" asp-action="Crear" asp-route-producto="@p.Id" id="nuevo-lote"><i class="bi bi-plus-lg"></i>Registrar lote</a>
+    }
+    @if (puedeEditar && !p.Activo)
+    {
+        <form method="post" asp-action="Reactivar" asp-route-id="@p.Id">
+            <button class="btn btn-secundario" type="submit"><i class="bi bi-arrow-counterclockwise"></i>Reactivar</button>
+        </form>
+    }
+    @if (puedeEliminar && p.Activo)
+    {
+        <form method="post" asp-action="Eliminar" asp-route-id="@p.Id"
+              data-confirmar="¿Eliminar el producto @p.Codigo? Si tiene lotes o movimientos se desactivará en lugar de eliminarse.">
+            <button class="btn btn-peligro" type="submit"><i class="bi bi-trash"></i>Eliminar</button>
+        </form>
+    }
+</div>
+
+<section class="bloque mt-bloque">
+    <dl class="datos" id="datos-producto">
+        <div><dt>Código</dt><dd>@p.Codigo</dd></div>
+        <div><dt>Estado</dt><dd><span class="estado @(p.Activo ? "est-normal" : "est-inactivo")">@(p.Activo ? "Activo" : "Inactivo")</span></dd></div>
+        <div><dt>Categoría</dt><dd>@p.Categoria?.Nombre</dd></div>
+        <div><dt>Laboratorio</dt><dd>@(p.Laboratorio?.Nombre ?? "—")</dd></div>
+        <div><dt>Unidad de medida</dt><dd>@p.UnidadMedida?.Nombre (@p.UnidadMedida?.Codigo)</dd></div>
+        <div><dt>Proveedor habitual</dt><dd>@(p.Proveedor?.RazonSocial ?? "—")</dd></div>
+        <div><dt>Presentación</dt><dd>@(p.Presentacion ?? "—")</dd></div>
+        <div><dt>Concentración</dt><dd>@(p.Concentracion ?? "—")</dd></div>
+        <div><dt>Principio activo</dt><dd>@(p.PrincipioActivo ?? "—")</dd></div>
+        <div><dt>Registro sanitario</dt><dd>@(p.RegistroSanitario ?? "—")</dd></div>
+        <div><dt>Stock mínimo</dt><dd class="num">@Formatos.Cantidad(p.StockMinimo)</dd></div>
+        <div><dt>Stock máximo</dt><dd class="num">@(p.StockMaximo is { } maximo ? Formatos.Cantidad(maximo) : "Sin máximo definido")</dd></div>
+        @if (Model.VerLotes)
+        {
+            <div><dt>Stock total (lotes activos)</dt><dd class="num" id="stock-total">@Formatos.Cantidad(total)</dd></div>
+        }
+        <div><dt>Origen</dt><dd>@CodigoBd.Texto(p.Origen)@(p.IdOrigen is null ? string.Empty : $" · {p.IdOrigen}")</dd></div>
+    </dl>
+</section>
+
+@if (Model.VerLotes)
+{
+    <section class="bloque mt-bloque">
+        <h2>Lotes y stock por almacén</h2>
+        <div class="tabla-envoltura">
+            <table id="tabla-lotes">
+                <thead>
+                    <tr>
+                        <th>Lote</th><th>Vencimiento</th><th>Proveedor</th>
+                        @if (Model.VerCostos)
+                        {
+                            <th class="num">Costo unitario</th>
+                        }
+                        <th>Stock por almacén</th><th class="num">Total</th><th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model.Lotes)
+                    {
+                        var vencimiento = ReglasVencimiento.Estado(l.FechaVencimiento, hoy);
+                        <tr data-lote="@l.NumeroLote">
+                            <td>
+                                <a class="prod-nombre" asp-controller="Lotes" asp-action="Detalle" asp-route-id="@l.Id">@l.NumeroLote</a>
+                                @if (l.Origen == OrigenDato.Latgroup)
+                                {
+                                    <div><span class="etiqueta">latgroup</span></div>
+                                }
+                            </td>
+                            <td class="num">
+                                @Formatos.Fecha(l.FechaVencimiento)
+                                @if (l.FechaVencimiento is not null && vencimiento != EstadoVencimiento.Vigente)
+                                {
+                                    <div class="@(vencimiento == EstadoVencimiento.Vencido ? "venc-vencido" : "venc-por-vencer")">@CodigoBd.Texto(vencimiento)</div>
+                                }
+                            </td>
+                            <td>@(l.Proveedor?.RazonSocial ?? "—")</td>
+                            @if (Model.VerCostos)
+                            {
+                                <td class="num">@Formatos.Soles(l.CostoUnitario)</td>
+                            }
+                            <td>
+                                @foreach (var s in l.Stocks.Where(s => s.Cantidad != 0).OrderBy(s => s.Almacen?.Nombre))
+                                {
+                                    <div>@s.Almacen?.Nombre: <span class="num">@Formatos.Cantidad(s.Cantidad)</span></div>
+                                }
+                                @if (l.Stocks.All(s => s.Cantidad == 0))
+                                {
+                                    <span class="texto-suave">Sin stock</span>
+                                }
+                            </td>
+                            <td class="num">@Formatos.Cantidad(l.Stocks.Sum(s => s.Cantidad))</td>
+                            <td>
+                                <span class="estado @(l.Estado == EstadoLote.Activo ? "est-normal" : "est-inactivo")">@l.Estado</span>
+                                @if (l.Estado == EstadoLote.Anulado)
+                                {
+                                    <div class="prod-codigo">No suma en los reportes</div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Lotes.Count == 0)
+                    {
+                        <tr><td colspan="@(Model.VerCostos ? 7 : 6)" class="vacio">El producto aún no tiene lotes.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="bloque mt-bloque">
+        <h2>Movimientos recientes</h2>
+        <partial name="_Movimientos" model="Model.Movimientos" />
+    </section>
+}
+
+@if (Model.VerAuditoria)
+{
+    <partial name="_HistorialAuditoria" model="Model.Auditoria" />
+}

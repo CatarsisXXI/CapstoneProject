@@ -1,0 +1,108 @@
+@using SBI.Dominio.Enumeraciones
+@model BajoMinimoModelo
+@{
+    Layout = "_LayoutReporte";
+    ViewData["Title"] = "Productos bajo mínimo y sin stock";
+    ViewData["Bajada"] = "Productos que necesitan reposición, del más crítico al menos crítico: primero sin stock disponible, luego bajo el mínimo por cobertura.";
+    var f = Model.Filtro;
+    var hayFiltros = f.Categoria is not null || f.Proveedor is not null || f.Almacen is not null || f.Estado is not null;
+    var columnas = 7 + (Model.VerCostos ? 1 : 0);
+    var verDetalle = await PermisosVista.TieneAsync(Permisos.VerReporte("R01"));
+}
+@section Filtros {
+    <form method="get" asp-action="BajoMinimo" class="filtros" aria-label="Filtros">
+        <div>
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria">
+                <option value="">Todas</option>
+                @foreach (var o in Model.Opciones.Categorias)
+                {
+                    <option value="@o.Id" selected="@(f.Categoria == o.Id)">@o.Nombre</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="proveedor">Proveedor</label>
+            <select id="proveedor" name="proveedor">
+                <option value="">Todos</option>
+                @foreach (var o in Model.Opciones.Proveedores)
+                {
+                    <option value="@o.Id" selected="@(f.Proveedor == o.Id)">@o.Nombre</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="almacen">Almacén</label>
+            <select id="almacen" name="almacen">
+                <option value="">Todos</option>
+                @foreach (var o in Model.Opciones.Almacenes)
+                {
+                    <option value="@o.Id" selected="@(f.Almacen == o.Id)">@o.Nombre</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="estado">Situación</label>
+            <select id="estado" name="estado">
+                <option value="">Sin stock y bajo mínimo</option>
+                <option value="Sin stock" selected="@(f.Estado == "Sin stock")">Solo sin stock</option>
+                <option value="Bajo mínimo" selected="@(f.Estado == "Bajo mínimo")">Solo bajo mínimo</option>
+            </select>
+        </div>
+        <div class="filtros-acciones">
+            <button class="btn btn-primario" type="submit"><i class="bi bi-funnel"></i>Aplicar</button>
+            @if (hayFiltros)
+            {
+                <a class="btn btn-secundario" asp-action="BajoMinimo" id="limpiar-filtros">Limpiar filtros</a>
+            }
+        </div>
+    </form>
+}
+
+<section class="bloque">
+    <div class="resumen-filtro">
+        <span id="resumen-resultados"><strong class="num">@Formatos.Entero(Model.Total)</strong> producto(s) requieren reposición@(hayFiltros ? " con los filtros aplicados" : string.Empty)</span>
+        <span>Ordenado por <strong>criticidad</strong></span>
+    </div>
+    <div class="tabla-envoltura">
+        <table id="tabla-bajo-minimo">
+            <thead>
+                <tr>
+                    <th>Producto</th><th>Proveedor</th><th class="derecha">Disponible</th><th class="derecha">Mínimo</th><th class="derecha">Faltante</th>
+                    <th class="derecha">Cobertura</th>
+                    @if (Model.VerCostos)
+                    {
+                        <th class="derecha">Reposición estimada</th>
+                    }
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Filas)
+                {
+                    <tr data-producto="@p.Codigo" class="@(p.Estado == EstadoStock.SinStock ? "fila-critica" : "fila-alerta")">
+                        <td>
+                            <div class="prod-nombre">@if (verDetalle) { <a asp-action="Producto" asp-route-id="@p.IdProducto">@p.Nombre</a> } else { @p.Nombre }</div>
+                            <div class="prod-codigo">@p.Codigo · @p.Categoria</div>
+                        </td>
+                        <td>@(p.Proveedor ?? "—")</td>
+                        <td class="derecha num">@Formatos.Cantidad(p.Disponible)<div class="prod-codigo">@p.Unidad</div></td>
+                        <td class="derecha num">@Formatos.Cantidad(p.Minimo)</td>
+                        <td class="derecha num">@Formatos.Cantidad(p.Faltante)</td>
+                        <td class="derecha num">@(p.Minimo > 0 ? Formatos.Porcentaje(p.Cobertura * 100) : "—")</td>
+                        @if (Model.VerCostos)
+                        {
+                            <td class="derecha num">@(p.CostoReferencia is null ? "—" : Formatos.Soles(p.ValorReposicion))</td>
+                        }
+                        <td><span class="estado @Formatos.ClaseEstado(CodigoBd.Codigo(p.Estado))">@CodigoBd.Codigo(p.Estado)</span></td>
+                    </tr>
+                }
+                @if (Model.Total == 0)
+                {
+                    <tr><td colspan="@columnas" class="vacio" id="sin-alertas">No hay alertas activas: ningún producto está sin stock ni por debajo de su mínimo.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="@(new PaginacionModelo(Model.Pagina, Model.Paginas, n => Url.Action("BajoMinimo", f.Ruta(new { pagina = n }))))" />
+</section>

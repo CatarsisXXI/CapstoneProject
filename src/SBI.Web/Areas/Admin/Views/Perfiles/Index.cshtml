@@ -1,0 +1,56 @@
+@model MatrizPermisos
+@{
+    ViewData["Title"] = "Perfiles y permisos";
+    ViewData["Bajada"] = "Define a qué reportes y acciones accede cada perfil. Los cambios rigen desde la siguiente solicitud y quedan en la auditoría.";
+}
+<form method="post" asp-action="Guardar">
+    <section class="bloque">
+        <div class="tabla-envoltura">
+            <table class="matriz" id="matriz-permisos">
+                <thead>
+                    <tr>
+                        <th>Permiso</th>
+                        @foreach (var p in Model.Perfiles)
+                        {
+                            <th class="centro">@p.Nombre</th>
+                        }
+                    </tr>
+                </thead>
+                @foreach (var modulo in Model.Modulos)
+                {
+                    <tbody>
+                        <tr class="matriz-modulo"><th colspan="@(Model.Perfiles.Count + 1)">@modulo.Modulo</th></tr>
+                        @foreach (var fila in modulo.Filas)
+                        {
+                            <tr data-permiso="@fila.Permiso.Codigo">
+                                <td>
+                                    <div class="prod-nombre">@fila.Permiso.Descripcion</div>
+                                    <div class="prod-codigo">@fila.Permiso.Codigo
+                                        @if (fila.Etiqueta is not null)
+                                        {
+                                            <span class="estado est-inactivo">@fila.Etiqueta</span>
+                                        }
+                                    </div>
+                                </td>
+                                @foreach (var p in Model.Perfiles)
+                                {
+                                    var celda = fila.Celdas[p.Id];
+                                    <td class="centro">
+                                        <input type="checkbox" name="permisos[@p.Id]" value="@fila.Permiso.Codigo" checked="@celda.Concedido"
+                                               disabled="@celda.Bloqueado" aria-label="@fila.Permiso.Codigo para @p.Nombre" />
+                                        @if (celda.Bloqueado)
+                                        {
+                                            <input type="hidden" name="permisos[@p.Id]" value="@fila.Permiso.Codigo" />
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                }
+            </table>
+        </div>
+        <p class="ayuda mt-bloque">El perfil Administrador conserva siempre la gestión de usuarios y de perfiles. Los reportes marcados con su sprint aún no están disponibles.</p>
+        <button class="btn btn-primario" type="submit"><i class="bi bi-save"></i>Guardar matriz</button>
+    </section>
+</form>

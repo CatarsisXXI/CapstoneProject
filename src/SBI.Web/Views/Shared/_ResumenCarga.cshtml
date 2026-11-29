@@ -1,0 +1,59 @@
+@model DetalleCargaModelo
+@{
+    var r = Model.Resumen;
+}
+<section class="bloque" id="resultado-carga">
+    <h2>Carga @r.IdCarga · @CodigoBd.Texto(r.Tipo) · @Model.Carga.Origen</h2>
+    <p class="ayuda">
+        @Formatos.FechaHora(Model.Carga.FechaInicio) · @Model.Usuario ·
+        <span class="estado @Formatos.ClaseEstado(CodigoBd.Codigo(r.Estado))">@CodigoBd.Texto(r.Estado)</span>
+    </p>
+    @if (!string.IsNullOrWhiteSpace(r.Mensaje))
+    {
+        <p>@r.Mensaje</p>
+    }
+
+    @if (r.Entidades.Count > 0)
+    {
+        <div class="tabla-envoltura">
+            <table>
+                <thead>
+                    <tr><th>Entidad</th><th class="derecha">Leídas</th><th class="derecha">Rechazadas</th><th class="derecha">Insertadas</th><th class="derecha">Actualizadas</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in r.Entidades)
+                    {
+                        <tr>
+                            <td>@e.Entidad.Replace('_', ' ')</td>
+                            <td class="derecha num">@Formatos.Entero(e.Leidas)</td>
+                            <td class="derecha num">@Formatos.Entero(e.Rechazadas)</td>
+                            <td class="derecha num">@Formatos.Entero(e.Insertadas)</td>
+                            <td class="derecha num">@Formatos.Entero(e.Actualizadas)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (r.Motivos.Count > 0)
+    {
+        <h2 class="mt-bloque">Rechazos y advertencias por motivo</h2>
+        <div class="tabla-envoltura">
+            <table id="tabla-motivos">
+                <thead><tr><th>Tipo</th><th>Entidad</th><th class="derecha">Filas</th><th>Motivo</th></tr></thead>
+                <tbody>
+                    @foreach (var m in r.Motivos)
+                    {
+                        <tr>
+                            <td><span class="estado @Formatos.ClaseEstado(CodigoBd.Codigo(m.Severidad))">@CodigoBd.Texto(m.Severidad)</span></td>
+                            <td>@m.Entidad.Replace('_', ' ')</td>
+                            <td class="derecha num">@Formatos.Entero(m.Cantidad)</td>
+                            <td>@m.Motivo</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

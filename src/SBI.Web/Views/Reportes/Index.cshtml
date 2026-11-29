@@ -1,0 +1,27 @@
+@model CentroReportesModelo
+@{
+    ViewData["Title"] = "Centro de reportes";
+    ViewData["Bajada"] = "Reportes disponibles para tu perfil, agrupados por tipo.";
+}
+@if (Model.Grupos.Count == 0)
+{
+    <div class="bloque vacio">
+        <h2>Tu perfil no tiene reportes asignados</h2>
+        <p>Si necesitas acceso a algún reporte, solicítalo al área de TI.</p>
+    </div>
+}
+@foreach (var grupo in Model.Grupos)
+{
+    var titulo = grupo.Key == "Operativo" ? "Reportes operativos" : "Reportes " + grupo.Key.ToLowerInvariant();
+    <h2 class="tipo-reporte" data-tipo-reporte="@grupo.Key">@titulo</h2>
+    <div class="reportes">
+        @foreach (var r in grupo)
+        {
+            <a class="reporte" href="@Url.Content("~" + r.Ruta)" data-reporte="@r.Codigo">
+                <div class="reporte-codigo">@r.Codigo · @r.Historias</div>
+                <h3>@r.Nombre</h3>
+                <p>@r.Descripcion</p>
+            </a>
+        }
+    </div>
+}

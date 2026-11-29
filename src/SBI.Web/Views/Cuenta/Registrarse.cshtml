@@ -1,0 +1,71 @@
+@model RegistroModelo
+@{
+    Layout = "_LayoutSimple";
+    ViewData["Title"] = "Solicitar una cuenta";
+}
+<div class="login">
+    <section class="login-marca">
+        <div class="marca">
+            <div class="marca-cruz" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><path fill="#fff" d="M7.5 2h5v5.5H18v5h-5.5V18h-5v-5.5H2v-5h5.5z" /></svg>
+            </div>
+            <div>
+                <div class="marca-nombre">Pharma Elite S.A.C.</div>
+                <div class="marca-sub">Lima, Perú</div>
+            </div>
+        </div>
+        <div>
+            <h1>Solicita tu acceso al sistema.</h1>
+            <p>El área de TI revisará tu solicitud y te asignará un perfil según tu función. Mientras tanto la cuenta queda pendiente y no puede iniciar sesión.</p>
+        </div>
+        <div class="login-pie">Solución de Business Intelligence para el análisis y control de inventarios</div>
+    </section>
+
+    <section class="login-form-envoltura">
+        <form class="login-form" method="post" asp-action="Registrarse" novalidate>
+            <h2>Solicitar una cuenta</h2>
+            <p class="ayuda">Completa tus datos. Todos los campos marcados son obligatorios.</p>
+            <div asp-validation-summary="ModelOnly" class="mensaje mensaje-error" role="alert"></div>
+
+            <div class="campo">
+                <label asp-for="Usuario"></label>
+                <input asp-for="Usuario" autocomplete="username" />
+                <span asp-validation-for="Usuario" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="NombreCompleto"></label>
+                <input asp-for="NombreCompleto" autocomplete="name" />
+                <span asp-validation-for="NombreCompleto" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Correo"></label>
+                <input asp-for="Correo" type="email" autocomplete="email" />
+                <span asp-validation-for="Correo" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Area"></label>
+                <input asp-for="Area" />
+            </div>
+            <div class="campo">
+                <label asp-for="Cargo"></label>
+                <input asp-for="Cargo" />
+            </div>
+            <div class="campo">
+                <label asp-for="Motivo"></label>
+                <textarea asp-for="Motivo" rows="2"></textarea>
+            </div>
+            <div class="campo">
+                <label asp-for="Clave"></label>
+                <input asp-for="Clave" autocomplete="new-password" />
+                <span asp-validation-for="Clave" class="campo-error"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Confirmacion"></label>
+                <input asp-for="Confirmacion" autocomplete="new-password" />
+                <span asp-validation-for="Confirmacion" class="campo-error"></span>
+            </div>
+            <button class="btn btn-primario" type="submit">Enviar solicitud</button>
+            <p class="login-enlaces"><a asp-action="IniciarSesion">Ya tengo una cuenta</a></p>
+        </form>
+    </section>
+</div>

@@ -1,0 +1,34 @@
+@model IReadOnlyList<SBI.Dominio.Entidades.Auditoria>
+@{
+    // Sin Stock.VerCostos no se muestran los costos que quedaron en la auditoría.
+    var ocultarCostos = ViewData["OcultarCostos"] is true;
+}
+<section class="bloque mt-bloque" id="historial-auditoria">
+    <h2>Historial de cambios</h2>
+    <p class="ayuda">Quién modificó el registro, cuándo y qué valores cambiaron (RNF10). Últimos 50 cambios.</p>
+    <div class="tabla-envoltura">
+        <table>
+            <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Cambios</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="num">@Formatos.FechaHora(a.FechaHora)</td>
+                        <td>@(a.NombreUsuario ?? "—")</td>
+                        <td>@a.Accion</td>
+                        <td>
+                            @foreach (var (campo, antes, despues) in CambiosAuditoria.Leer(a, ocultarCostos))
+                            {
+                                <div><strong>@campo</strong>: @(antes is null ? string.Empty : antes + " → ")@despues</div>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="4" class="vacio">Sin cambios registrados.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

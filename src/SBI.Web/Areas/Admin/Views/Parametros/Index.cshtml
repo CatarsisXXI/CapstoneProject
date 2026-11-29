@@ -1,0 +1,32 @@
+@model List<SBI.Dominio.Entidades.Parametro>
+@{
+    ViewData["Title"] = "Parámetros del sistema";
+    ViewData["Bajada"] = "Valores de negocio configurables sin programar (DD05).";
+    var enviados = ViewData["Valores"] as IDictionary<string, string?>;
+}
+<section class="bloque">
+    <form method="post" asp-action="Guardar">
+        <div asp-validation-summary="ModelOnly" class="mensaje mensaje-error"></div>
+        <div class="tabla-envoltura">
+            <table id="tabla-parametros">
+                <thead><tr><th>Parámetro</th><th>Descripción</th><th>Valor</th><th>Última modificación</th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var valor = enviados is not null && enviados.TryGetValue(p.Clave, out var v) ? v : p.Valor;
+                        <tr>
+                            <td><label for="p-@p.Clave">@p.Clave</label></td>
+                            <td>@p.Descripcion</td>
+                            <td>
+                                <input id="p-@p.Clave" name="valores[@p.Clave]" type="text" inputmode="decimal" value="@valor" />
+                                <span class="campo-error">@(ViewData.ModelState.TryGetValue(p.Clave, out var e) ? string.Join(" ", e.Errors.Select(x => x.ErrorMessage)) : null)</span>
+                            </td>
+                            <td class="num">@Formatos.FechaHora(p.FechaModificacion)<div class="prod-codigo">@p.ModificadoPor</div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <button class="btn btn-primario mt-bloque" type="submit"><i class="bi bi-save"></i>Guardar parámetros</button>
+    </form>
+</section>

@@ -1,0 +1,64 @@
+@model ProductoStockModelo
+@{
+    Layout = "_LayoutReporte";
+    var p = Model.Producto;
+    ViewData["Title"] = p.Nombre;
+    ViewData["Bajada"] = $"{p.Codigo} · {p.Categoria}" + (p.Laboratorio is null ? string.Empty : $" · {p.Laboratorio}");
+    var columnas = 7 + (Model.VerCostos ? 2 : 0);
+}
+<a class="volver" asp-action="Stock"><i class="bi bi-arrow-left"></i>Volver al stock consolidado</a>
+
+<section class="bloque">
+    <h2>Datos del producto</h2>
+    <dl class="datos mt-bloque">
+        <div><dt>Código</dt><dd>@p.Codigo</dd></div>
+        <div><dt>Unidad de medida</dt><dd>@p.NombreUnidadMedida (@p.UnidadMedida)</dd></div>
+        <div><dt>Presentación</dt><dd>@(p.Presentacion ?? "—")</dd></div>
+        <div><dt>Principio activo</dt><dd>@(p.PrincipioActivo ?? "—")</dd></div>
+        <div><dt>Proveedor habitual</dt><dd>@(p.Proveedor ?? "—")</dd></div>
+        <div><dt>Origen de los datos</dt><dd>@p.Origen</dd></div>
+    </dl>
+</section>
+
+<section class="bloque mt-bloque">
+    <h2>Lotes por almacén</h2>
+    <p class="ayuda">Los lotes vencidos y los almacenes de cuarentena, contramuestra, devoluciones o bajas no cuentan como disponibles.</p>
+    <div class="tabla-envoltura">
+        <table id="tabla-lotes">
+            <thead>
+                <tr>
+                    <th>Lote</th><th>Almacén</th><th>Vencimiento</th><th class="derecha">Días</th>
+                    <th class="derecha">Cantidad</th><th class="derecha">Disponible</th>
+                    @if (Model.VerCostos)
+                    {
+                        <th class="derecha">Costo unitario</th><th class="derecha">Valor</th>
+                    }
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model.Lotes)
+                {
+                    <tr>
+                        <td>@l.NumeroLote</td>
+                        <td>@l.Almacen<div class="prod-codigo">@l.TipoAlmacen.ToLowerInvariant()@(l.AlmacenDisponible ? string.Empty : " · no disponible")</div></td>
+                        <td class="num">@Formatos.Fecha(l.FechaVencimiento)</td>
+                        <td class="derecha num">@(l.DiasRestantes?.ToString() ?? "—")</td>
+                        <td class="derecha num">@Formatos.Cantidad(l.Cantidad)</td>
+                        <td class="derecha num">@Formatos.Cantidad(l.CantidadDisponible)</td>
+                        @if (Model.VerCostos)
+                        {
+                            <td class="derecha num">@Formatos.Soles(l.CostoUnitario)</td>
+                            <td class="derecha num">@Formatos.Soles(l.Valor)</td>
+                        }
+                        <td><span class="estado @Formatos.ClaseEstado(l.EstadoVencimiento)">@l.EstadoVencimiento</span></td>
+                    </tr>
+                }
+                @if (Model.Lotes.Count == 0)
+                {
+                    <tr><td colspan="@columnas" class="vacio">El producto no tiene lotes activos registrados: su stock es 0.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

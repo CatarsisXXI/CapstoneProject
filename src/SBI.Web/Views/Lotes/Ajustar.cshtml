@@ -1,0 +1,65 @@
+@model AjusteModelo
+@{
+    var l = Model.Lote;
+    var f = Model.Formulario;
+    ViewData["Title"] = $"Ajustar stock del lote {l.NumeroLote}";
+    ViewData["Bajada"] = $"{l.Producto?.Codigo} · {l.Producto?.Nombre}. Escribe la cantidad que debe quedar; la diferencia se registra como ajuste positivo o negativo.";
+}
+<a class="volver" asp-action="Detalle" asp-route-id="@l.Id"><i class="bi bi-arrow-left"></i>Volver al lote</a>
+
+<section class="bloque">
+    <form method="post" asp-action="Ajustar" asp-route-id="@l.Id" novalidate>
+        <div class="mensaje mensaje-error @(ErrorDe(string.Empty) is null ? "oculto" : null)" id="error-general">@ErrorDe(string.Empty)</div>
+        <input type="hidden" name="Version" value="@(f.Version is { Length: > 0 } v ? Convert.ToBase64String(v) : null)" />
+        <div class="formulario">
+            <div class="campo">
+                <label for="IdAlmacen">Almacén</label>
+                @if (Model.Almacen is not null && f.Version is { Length: > 0 })
+                {
+                    <input type="hidden" name="IdAlmacen" value="@Model.Almacen.Id" />
+                    <input id="IdAlmacen" value="@Model.Almacen.Nombre" readonly />
+                }
+                else
+                {
+                    <select id="IdAlmacen" name="IdAlmacen" class="@ClaseError("IdAlmacen")">
+                        <option value="">Selecciona un almacén</option>
+                        @foreach (var a in Model.Almacenes)
+                        {
+                            var actual = l.Stocks.SingleOrDefault(s => s.IdAlmacen == a.Id)?.Cantidad ?? 0;
+                            <option value="@a.Id" selected="@(f.IdAlmacen == a.Id)">@a.Nombre (stock actual @Formatos.Cantidad(actual))</option>
+                        }
+                    </select>
+                }
+                <span class="campo-error">@ErrorDe("IdAlmacen")</span>
+            </div>
+            @if (Model.Almacen is not null)
+            {
+                <div class="campo">
+                    <label>Stock actual</label>
+                    <input value="@Formatos.Cantidad(Model.StockActual)" readonly id="stock-actual" />
+                </div>
+            }
+            <div class="campo">
+                <label for="CantidadNueva">Cantidad que debe quedar</label>
+                <input id="CantidadNueva" name="CantidadNueva" type="number" min="0" step="any" inputmode="decimal"
+                       value="@Valor("CantidadNueva", f.CantidadNueva?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" class="@ClaseError("CantidadNueva")" />
+                <span class="campo-error">@ErrorDe("CantidadNueva")</span>
+            </div>
+        </div>
+        <div class="campo">
+            <label for="Motivo">Motivo del ajuste</label>
+            <input id="Motivo" name="Motivo" value="@f.Motivo" maxlength="300" placeholder="Por ejemplo: rotura de 2 unidades durante el traslado" class="@ClaseError("Motivo")" />
+            <span class="campo-error">@ErrorDe("Motivo")</span>
+        </div>
+        <button class="btn btn-primario" type="submit"><i class="bi bi-check2"></i>Registrar ajuste</button>
+    </form>
+</section>
+@functions {
+    private string? ErrorDe(string campo) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.Errors.Count > 0 ? string.Join(" ", e.Errors.Select(x => x.ErrorMessage)) : null;
+
+    private string? ClaseError(string campo) => ErrorDe(campo) is null ? null : "input-validation-error";
+
+    private string? Valor(string campo, string? valor) =>
+        ViewData.ModelState.TryGetValue(campo, out var e) && e.AttemptedValue is not null ? e.AttemptedValue : valor;
+}
